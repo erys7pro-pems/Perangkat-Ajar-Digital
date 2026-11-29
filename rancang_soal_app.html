@@ -47,6 +47,10 @@ td input,td select,td textarea{border:0;background:transparent;padding:4px;min-h
 #t2 .o textarea{min-height:34px;padding:7px 9px;line-height:1.4}.o{align-items:start}.o b{margin-top:6px;line-height:22px}
 .kt{display:inline-block;width:auto;padding:2px 10px;border-radius:12px;font:600 12px system-ui;cursor:pointer;margin-top:3px}
 .kt.k0{border:1px solid var(--ac);color:var(--ac);background:var(--ac2)}.kt.k1{border:1px solid #d98a00;color:#d98a00;background:rgba(217,138,0,.12)}
+#t2 .q .h,#t2 .q .bd{cursor:pointer}#t2 .q .h:hover{color:var(--ac)}#t2 .q .bd:hover{filter:brightness(1.15)}
+#t1 tr[data-rid]{scroll-margin-top:80px}
+@keyframes hlf{0%,55%{background:rgba(232,162,0,.38)}100%{background:transparent}}
+#t1 tr.hl td{animation:hlf 2.4s ease-out}
 </style>
 </head>
 <body>
@@ -79,6 +83,7 @@ function filled(r,i){const q=(S.soal[r.id]||[])[i]||{};if(!(q.q||'').trim())retu
 
 /* NAV */
 $('#nav').innerHTML=TABS.map((t,i)=>`<button data-tab="${i}">${t}</button>`).join('');
+function gotoRow(id){resetFL();go(1);const tr=document.querySelector('#t1 tr[data-rid="'+id+'"]');if(!tr)return;tr.scrollIntoView({behavior:'smooth',block:'center'});tr.classList.add('hl');setTimeout(()=>tr.classList.remove('hl'),2500)}
 function go(i){document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',i===j));document.querySelectorAll('section').forEach((s,j)=>s.classList.toggle('on',i===j));[r0,r1,r2,r3,r4][i]();scrollTo(0,0)}
 
 /* 1 IDENTITAS */
@@ -165,7 +170,7 @@ function r2(){if(!S.rows.length){$('#t2').innerHTML='<div class="card">Susun kis
 const st=starts();let done=0;
 const body=S.rows.map((r,ri)=>{const arr=S.soal[r.id]=S.soal[r.id]||[];let h='';
 for(let i=0;i<J(r);i++){const q=arr[i]=arr[i]||{};if(filled(r,i))done++;
-h+=`<div data-rid="${r.id}" data-qi="${i}" class="q${hc(r.materi)===null?' nm':''}" style="--c:${hc(r.materi)??0}"><span class="bd">${esc(r.materi)||'Materi belum dipilih'}</span><div class="h"><b>Soal No. ${st[ri]+i}</b> · ${esc(r.level.split(' ')[0])} · ${r.diff} · ${r.bentuk} · skor ${r.skor||0}<br>Indikator: ${esc(r.indikator)||'<i>(belum diisi)</i>'}<br>Keterangan: <select class="kt ${getKet(r)===KT[0]?'k0':'k1'}" data-kt="${r.id}" title="Pernah / belum pernah diajarkan">${KT.map(x=>`<option${x===getKet(r)?' selected':''}>${x}</option>`).join('')}</select></div>
+h+=`<div data-rid="${r.id}" data-qi="${i}" class="q${hc(r.materi)===null?' nm':''}" style="--c:${hc(r.materi)??0}"><span class="bd" title="Klik untuk melihat baris ini di kisi-kisi">${esc(r.materi)||'Materi belum dipilih'}</span><div class="h" title="Klik untuk melihat baris ini di kisi-kisi"><b>Soal No. ${st[ri]+i}</b> · ${esc(r.level.split(' ')[0])} · ${r.diff} · ${r.bentuk} · skor ${r.skor||0}<br>Indikator: ${esc(r.indikator)||'<i>(belum diisi)</i>'}<br>Keterangan: <select class="kt ${getKet(r)===KT[0]?'k0':'k1'}" data-kt="${r.id}" title="Pernah / belum pernah diajarkan">${KT.map(x=>`<option${x===getKet(r)?' selected':''}>${x}</option>`).join('')}</select></div>
 <label>Teks soal</label><textarea data-s="${r.id}" data-i="${i}" data-f="q">${esc(q.q)}</textarea><div class="im" data-s="${r.id}" data-i="${i}">${imHtml(q)}</div>
 ${isPG(r.bentuk)?['a','b','c','d','e'].map(k=>`<div class="o${kset(q.key).includes(k.toUpperCase())?' ok':''}" data-opt="${k.toUpperCase()}"><b>${k.toUpperCase()}.</b><textarea rows="1" data-s="${r.id}" data-i="${i}" data-f="${k}" placeholder="Opsi ${k.toUpperCase()}${k==='e'?' (opsional)':''}">${esc(q[k])}</textarea></div>`).join('')+`<div class="kc" data-s="${r.id}" data-i="${i}"><b>Kunci:</b>${[...'ABCDE'].map(L=>`<button type="button" class="kb${kset(q.key).includes(L)?' on':''}" data-kc="${L}" title="${r.bentuk==='Pilihan Ganda'?'Pilih kunci':'Pilih / lepas (boleh lebih dari satu)'}">${L}</button>`).join('')}<input data-s="${r.id}" data-i="${i}" data-f="key" value="${esc(q.key)}" placeholder="atau ketik, mis. ${r.bentuk==='Pilihan Ganda'?'B':'A, C'}"></div>`
 :r.bentuk==='Benar-Salah'?`<label style="margin-top:6px">Kunci jawaban (pernyataan di atas)</label><select data-s="${r.id}" data-i="${i}" data-f="key">${['','Benar','Salah'].map(x=>`<option${x===q.key?' selected':''}>${x}</option>`).join('')}</select>`:`<label style="margin-top:6px">Kunci jawaban / pedoman penskoran</label><textarea data-s="${r.id}" data-i="${i}" data-f="key">${esc(q.key)}</textarea>`}
@@ -173,7 +178,7 @@ ${isPG(r.bentuk)?['a','b','c','d','e'].map(k=>`<div class="o${kset(q.key).includ
 const fbar=`<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:10px;align-items:end"><div style="grid-column:span 2"><label>Cari (teks soal / indikator)</label><input data-sq placeholder="Ketik kata kunci" value="${esc(FS.q)}"></div>
 <div><label>Materi</label>${fsel2('materi',[...new Set([...S.materi,...S.rows.map(r=>r.materi)].filter(Boolean))])}</div><div><label>Level</label>${fsel2('level',LV)}</div><div><label>Kesulitan</label>${fsel2('diff',DF)}</div><div><label>Bentuk</label>${fsel2('bentuk',BT)}</div><div><label>Keterangan</label>${fsel2('ket',KT)}</div><div><label>Status</label>${fsel2('st',['Belum lengkap','Sudah lengkap','Ada gambar'])}</div>
 <div><button class="b s" data-act="fs-reset">Reset filter</button></div></div><p id="scnt" class="m" style="margin-bottom:0"></p>`;
-$('#t2').innerHTML=`<div class="card"><h2>Input Soal</h2><p class="m">Terisi lengkap: <b id="dn">${done}</b> / ${tot()} soal</p><p class="m">Tempel gambar dengan <b>Ctrl+V</b> di dalam kotak teks soal (gambar otomatis dikecilkan). Gambar ikut tersimpan di proyek (.json) dan di ekspor Word.</p>${S.materi.length?`<p class="m" style="margin-bottom:0">Warna materi (urutan ajar): ${S.materi.map((m,i)=>`<span class="lg" style="background:hsl(${hc(m)} 65% 34%)">${i+1}. ${esc(m)}</span>`).join('')}</p>`:''}${fbar}</div>${body}`;applyFS()}
+$('#t2').innerHTML=`<div class="card"><h2>Input Soal</h2><p class="m">Terisi lengkap: <b id="dn">${done}</b> / ${tot()} soal</p><p class="m">Tempel gambar dengan <b>Ctrl+V</b> di dalam kotak teks soal (gambar otomatis dikecilkan). Gambar ikut tersimpan di proyek (.json) dan di ekspor Word.</p><p class="m">Klik kepala kartu (nomor soal) atau label materi untuk langsung melompat ke baris soal tersebut di tab Kisi-kisi.</p>${S.materi.length?`<p class="m" style="margin-bottom:0">Warna materi (urutan ajar): ${S.materi.map((m,i)=>`<span class="lg" style="background:hsl(${hc(m)} 65% 34%)">${i+1}. ${esc(m)}</span>`).join('')}</p>`:''}${fbar}</div>${body}`;applyFS()}
 function upd2(){let n=0;S.rows.forEach(r=>{for(let i=0;i<J(r);i++)if(filled(r,i))n++});const e=$('#dn');if(e)e.textContent=n}
 
 /* 4 REKAP */
@@ -239,7 +244,9 @@ else if(d.r){const r=S.rows.find(x=>x.id===d.r);r[d.f]=e.target.value;if(['jumla
 else if(d.s){const a=S.soal[d.s];a[+d.i]=a[+d.i]||{};a[+d.i][d.f]=e.target.value;upd2();if(d.f==='key'&&e.target.closest('.kc'))chipSync(e.target.closest('.kc'))}
 else return;save()});
 document.addEventListener('change',e=>{if(e.target.dataset.r&&e.target.tagName==='SELECT'||e.target.dataset.f==='jumlah'&&e.target.dataset.r)r1()});
-document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+document.addEventListener('click',e=>{const hq=e.target.closest('#t2 .q .h, #t2 .q .bd');
+if(hq&&!e.target.closest('select,button,option,a')){const cd=hq.closest('.q');if(cd&&cd.dataset.rid)gotoRow(cd.dataset.rid);return}
+const t=e.target.closest('button');if(!t)return;
 if(t.dataset.di!==undefined){const im=t.closest('.im'),id=im.dataset.s,i=+im.dataset.i,q=S.soal[id][i];q.imgs.splice(+t.dataset.di,1);save();im.innerHTML=imHtml(q);return}
 if(t.dataset.kc){const c=t.closest('.kc'),id=c.dataset.s,i=+c.dataset.i,r=S.rows.find(x=>x.id===id),a=S.soal[id]=S.soal[id]||[],q=a[i]=a[i]||{},L=t.dataset.kc;let cur=kset(q.key);
 if(r.bentuk==='Pilihan Ganda Kompleks'){cur=cur.includes(L)?cur.filter(x=>x!==L):[...cur,L].sort();q.key=cur.join(', ')}else q.key=cur.length===1&&cur[0]===L?'':L;
