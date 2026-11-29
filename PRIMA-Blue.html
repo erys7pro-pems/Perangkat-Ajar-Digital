@@ -521,6 +521,44 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
 
 
 .sub-card .tag-row,.sub-tile .tag-row{margin:6px 0 4px;}
+
+/* Bandingkan panel */
+.cmp-btn{flex-shrink:0;margin-left:7px;background:none;border:1px solid var(--line);color:var(--muted);font-size:11.5px;padding:2px 8px;line-height:1.5;cursor:pointer;vertical-align:middle;}
+.cmp-btn:hover{color:var(--cyan);border-color:var(--cyan-dim);}
+.cmp-btn.on{color:var(--cyan);border-color:var(--cyan);background:color-mix(in srgb, var(--cyan) 14%, transparent);}
+#cmp-tray{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;max-width:min(760px,94vw);background:var(--panel);color:var(--text);border:1px solid var(--cyan-dim);box-shadow:0 8px 30px rgba(0,0,0,.35);padding:10px 12px;}
+#cmp-tray .btn{padding:6px 12px;font-size:13px;}
+#cmp-tray .btn:disabled{opacity:.45;cursor:not-allowed;}
+.cmp-count{font-size:12px;color:var(--muted);}
+.cmp-chip{display:inline-flex;align-items:center;gap:4px;max-width:180px;border:1px solid var(--line);padding:2px 4px 2px 9px;font-size:12px;}
+.cmp-chip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.cmp-chip button{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;line-height:1;padding:0 3px;}
+.cmp-chip button:hover{color:var(--red);}
+.cmp-modal{width:min(1240px,96vw);max-width:none;}
+.cmp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:12px;}
+.cmp-grid{display:grid;gap:12px;max-height:68vh;overflow:auto;padding:2px;}
+.cmp-col{display:flex;flex-direction:column;min-width:0;border:1px solid var(--line);border-top:3px solid var(--cyan-dim);background:var(--panel);}
+.cmp-col-h{padding:12px 14px 10px;border-bottom:1px solid var(--line);}
+.cmp-kind{display:inline-block;font-size:11.5px;color:var(--cyan);border:1px solid var(--cyan-dim);padding:0 6px;margin-bottom:6px;}
+.cmp-kind.ann{color:var(--amber);border-color:var(--amber);}
+.cmp-col-t{font-size:16px;font-weight:600;overflow-wrap:anywhere;}
+.cmp-facts{padding:8px 14px;border-bottom:1px solid var(--line);}
+.cmp-fact{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:3px 0;}
+.cmp-fact span{color:var(--muted);}
+.cmp-fact b{font-weight:600;text-align:right;overflow-wrap:anywhere;}
+.cmp-tags{display:flex;flex-wrap:wrap;gap:5px;padding:8px 14px 0;}
+.cmp-tag{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:0 7px;}
+.cmp-tag.common{color:var(--cyan);border-color:var(--cyan);}
+.cmp-body{flex:1;padding:10px 14px;}
+.cmp-text{font-size:13.5px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere;}
+.cmp-sub{padding:8px 0;border-top:1px solid var(--line);}
+.cmp-sub:first-child{border-top:none;padding-top:0;}
+.cmp-sub-t{font-size:14px;font-weight:600;overflow-wrap:anywhere;}
+.cmp-sub img,.cmp-body .ann-img{display:block;max-width:100%;max-height:110px;margin-top:6px;border:1px solid var(--line);object-fit:cover;}
+.cmp-tasks{margin:8px 0 0;padding-left:18px;font-size:13px;}
+.cmp-none{color:var(--muted);font-size:13px;}
+.cmp-act{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--line);}
+.cmp-act .btn{padding:6px 12px;font-size:13px;}
 </style>
 </head>
 <body>
@@ -1063,6 +1101,8 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     wireCalendar();
     wireTasks(app);
     wireTags(app);
+    wireCompare(app);
+    updateCmpTray();
     var lyb = app.querySelector('[data-layout]'); if(lyb) lyb.addEventListener('click', function(){ layoutModal(); });
     app.querySelectorAll('[data-delpanel]').forEach(function(el){ el.addEventListener('click', function(){ delPanel(el.getAttribute('data-delpanel')); }); });
     app.querySelectorAll('[data-addsub]').forEach(function(el){ el.addEventListener('click', function(){ addSubModal(el.getAttribute('data-addsub')); }); });
@@ -1618,6 +1658,99 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var tb = root.querySelector('#gsearch-tags'); if(tb) tb.addEventListener('click', function(){ openTagModal(); });
   }
 
+
+  // ---- Bandingkan panel: pilih 2-4 panel (boleh beda menu), lalu tampilkan berdampingan dari kiri ke kanan dalam pop-up ----
+  var cmpSel = [];
+  var CMP_MAX = 4;
+  function cmpBtn(p){
+    var on = cmpSel.indexOf(p.id)>=0;
+    return '<button class="cmp-btn'+(on?' on':'')+'" data-cmp="'+p.id+'" aria-pressed="'+on+'" title="'+(on?'Keluarkan dari perbandingan':'Tambahkan ke perbandingan')+'">'+(on?'\u2713 Dibandingkan':'+ Bandingkan')+'</button>';
+  }
+  function cmpSyncButtons(){
+    document.querySelectorAll('.cmp-btn[data-cmp]').forEach(function(b){
+      var on = cmpSel.indexOf(b.getAttribute('data-cmp'))>=0;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
+      b.textContent = on ? '\u2713 Dibandingkan' : '+ Bandingkan';
+    });
+  }
+  function cmpPanels(){
+    return cmpSel.map(findP).filter(function(p){
+      if(!p || !panelVisible(p)) return false;
+      var m = menuById(p.menuId); if(!m) return false;
+      if(!isGuru() && viewerAllowedAccess().indexOf(itemAccess(m))===-1) return false;
+      return !(p.type==='announcement' && isExpired(p));
+    });
+  }
+  function cmpToggle(id){
+    var i = cmpSel.indexOf(id);
+    if(i>=0) cmpSel.splice(i, 1);
+    else {
+      if(cmpSel.length>=CMP_MAX){ if(typeof showToast==='function') showToast('Maksimal '+CMP_MAX+' panel dalam satu perbandingan.'); return; }
+      cmpSel.push(id);
+    }
+    cmpSyncButtons(); updateCmpTray();
+  }
+  function updateCmpTray(){
+    var list = cmpPanels(); cmpSel = list.map(function(p){ return p.id; });
+    var tray = document.getElementById('cmp-tray');
+    if(!list.length){ if(tray) tray.remove(); return; }
+    if(!tray){ tray = document.createElement('div'); tray.id = 'cmp-tray'; document.body.appendChild(tray); }
+    tray.innerHTML = '<span class="cmp-count">'+list.length+' dipilih</span>'+list.map(function(p){ return '<span class="cmp-chip"><span>'+esc(p.title)+'</span><button data-cmprm="'+p.id+'" aria-label="Keluarkan">\u00d7</button></span>'; }).join('')+
+      '<button class="btn btn-primary" data-cmpgo'+(list.length<2?' disabled title="Pilih minimal 2 panel"':'')+'>Bandingkan</button><button class="btn" data-cmpclear>Kosongkan</button>';
+    tray.querySelectorAll('[data-cmprm]').forEach(function(b){ b.onclick = function(){ cmpToggle(b.getAttribute('data-cmprm')); }; });
+    tray.querySelector('[data-cmpgo]').onclick = openCompareModal;
+    tray.querySelector('[data-cmpclear]').onclick = function(){ cmpSel = []; cmpSyncButtons(); updateCmpTray(); };
+  }
+  function wireCompare(root){
+    root.querySelectorAll('[data-cmp]').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); cmpToggle(b.getAttribute('data-cmp')); }); });
+  }
+  function openCompareModal(){
+    if(cmpPanels().length<2){ if(typeof showToast==='function') showToast('Pilih minimal 2 panel untuk dibandingkan.'); return; }
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    function draw(){
+      var list = cmpPanels();
+      if(list.length<2){ closeOverlay(ov); return; }
+      var tagCount = {}; list.forEach(function(p){ (p.tags||[]).forEach(function(t){ tagCount[t] = (tagCount[t]||0)+1; }); });
+      var cols = list.map(function(p){
+        var ann = p.type==='announcement', m = menuById(p.menuId);
+        var subs = ann ? [] : (p.subpanels||[]).filter(function(x){ return subVisible(p, x); });
+        var facts = [['Jenis', ann?'Pengumuman':'Panel informasi'], ['Menu', m?m.name:'-']];
+        if(ann){ if(p.deadline) facts.push(['Batas waktu', formatDate(p.deadline)]); if((p.tasks||[]).length) facts.push(['Tugas', p.tasks.length]); }
+        else facts.push(['Sub-panel', subs.length]);
+        var body;
+        if(ann){
+          body = (p.body?'<div class="cmp-text">'+esc(p.body)+'</div>':'<div class="cmp-none">Tidak ada isi.</div>')+annMediaHtml(p,'ann-img')+
+            ((p.tasks||[]).length?'<ul class="cmp-tasks">'+p.tasks.map(function(t){ return '<li>'+esc(t.text)+(t.due?' ('+esc(formatDate(t.due))+')':'')+'</li>'; }).join('')+'</ul>':'');
+        } else {
+          body = subs.length ? subs.map(function(x){
+            var img = safeHref(x.image), url = safeHref(x.linkUrl);
+            return '<div class="cmp-sub"><div class="cmp-sub-t">'+esc(x.title)+'</div>'+(x.subtitle?'<div class="cmp-text">'+esc(x.subtitle)+'</div>':'')+
+              (img?'<img src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+
+              (url?'<a class="sub-link" href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(x.linkLabel||url)+'</a>':'')+'</div>';
+          }).join('') : '<div class="cmp-none">Belum ada sub-panel.</div>';
+        }
+        return '<div class="cmp-col"><div class="cmp-col-h"><span class="cmp-kind'+(ann?' ann':'')+'">'+(ann?'Pengumuman':'Panel')+'</span><div class="cmp-col-t">'+esc(p.title)+'</div></div>'+
+          '<div class="cmp-facts">'+facts.map(function(f){ return '<div class="cmp-fact"><span>'+f[0]+'</span><b>'+esc(String(f[1]))+'</b></div>'; }).join('')+'</div>'+
+          ((p.tags||[]).length?'<div class="cmp-tags">'+p.tags.map(function(t){ return '<span class="cmp-tag'+(tagCount[t]===list.length?' common':'')+'">#'+esc(t)+'</span>'; }).join('')+'</div>':'')+
+          '<div class="cmp-body">'+body+'</div>'+
+          '<div class="cmp-act"><button class="btn" data-cmpopen="'+p.id+'">Buka panel</button><button class="btn" data-cmpout="'+p.id+'">Keluarkan</button></div></div>';
+      }).join('');
+      ov.innerHTML = '<div class="modal cmp-modal"><div class="cmp-head"><div><h4 class="hud-font">Bandingkan panel</h4><div class="sub">'+list.length+' panel disejajarkan dari kiri ke kanan. Tag yang dimiliki semua panel ditandai.</div></div><button class="tg-x" data-close aria-label="Tutup">\u00d7</button></div>'+
+        '<div class="cmp-grid" style="grid-template-columns:repeat('+list.length+',minmax(250px,1fr))">'+cols+'</div></div>';
+      ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
+      ov.querySelectorAll('[data-cmpout]').forEach(function(b){ b.onclick = function(){ cmpToggle(b.getAttribute('data-cmpout')); draw(); }; });
+      ov.querySelectorAll('[data-cmpopen]').forEach(function(b){ b.onclick = function(){
+        var p = findP(b.getAttribute('data-cmpopen')); if(!p) return;
+        closeOverlay(ov, function(){
+          if(view==='kalender'){ view = 'panel'; try{ localStorage.setItem(VIEW_KEY, view); }catch(x){} }
+          goToItem(p.menuId, p.type==='announcement' ? null : p.id);
+        });
+      }; });
+    }
+    draw();
+  }
+
   // ---- Drag & drop wiring (native HTML5 DnD) ----
   function wireDragAndDrop(app){
     var draggedPanelId = null;
@@ -1776,7 +1909,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var showBtn = hasMore || (g && subsList.length > 0);
     var btnLabel = hasMore ? ('Lihat semua sub-panel ('+subsList.length+')') : 'Kelola sub-panel';
     return '<div class="panel-card type-info'+(g&&pAcc==='teacher'?' teacher-only':'')+(g&&pAcc==='staff'?' staff-only':'')+'" data-pid="'+p.id+'" data-key="p'+p.id+'">'+
-      '<div class="panel-head"><div class="panel-head-left">'+(g?'<span class="drag-handle" draggable="true" data-dragpanel="'+p.id+'" title="Seret untuk urutkan">\u283f</span>':'')+'<h3 class="hud-font title-link" data-viewsubs="'+p.id+'" role="button" tabindex="0" title="Buka panel">'+esc(p.title)+'</h3>'+newTag(p.newAt, panelEff(p))+relBtn('p',p.id)+'</div>'+
+      '<div class="panel-head"><div class="panel-head-left">'+(g?'<span class="drag-handle" draggable="true" data-dragpanel="'+p.id+'" title="Seret untuk urutkan">\u283f</span>':'')+'<h3 class="hud-font title-link" data-viewsubs="'+p.id+'" role="button" tabindex="0" title="Buka panel">'+esc(p.title)+'</h3>'+newTag(p.newAt, panelEff(p))+relBtn('p',p.id)+cmpBtn(p)+'</div>'+
       (g?'<div class="panel-head-right">'+visToggle('panel',p.id,pAcc)+
         '<button class="icon-btn" data-editpanel="'+p.id+'" title="Edit judul panel">\u270e</button>'+
         '<button class="move-btn" data-movepanel="up" data-pid="'+p.id+'" title="Pindah ke atas">\u25b2</button>'+
@@ -1800,7 +1933,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var hfDone = hfOn && hfAlreadyDone(p.id);
     return '<div class="panel-card type-announcement'+(expired?' expired':'')+(isGuru()&&annAcc==='teacher'?' teacher-only':'')+(isGuru()&&annAcc==='staff'?' staff-only':'')+'" data-aid="'+p.id+'" data-key="p'+p.id+'">'+
       (fresh?'<div class="new-badge">Baru</div>':'')+
-      '<div class="panel-head"><div class="panel-head-left">'+(isGuru()?'<span class="drag-handle" draggable="true" data-dragann="'+p.id+'" title="Seret untuk mengurutkan (hanya dengan sesama pengumuman)">\u283f</span>':'')+'<h3 class="hud-font">'+esc(p.title)+'</h3>'+relBtn('p',p.id)+'</div>'+(isGuru()?'<div class="panel-head-right">'+visToggle('panel',p.id,annAcc)+'<button class="move-btn" data-moveann="up" data-aid="'+p.id+'" title="Geser ke atas (di antara pengumuman)">\u25b2</button><button class="move-btn" data-moveann="down" data-aid="'+p.id+'" title="Geser ke bawah (di antara pengumuman)">\u25bc</button>'+
+      '<div class="panel-head"><div class="panel-head-left">'+(isGuru()?'<span class="drag-handle" draggable="true" data-dragann="'+p.id+'" title="Seret untuk mengurutkan (hanya dengan sesama pengumuman)">\u283f</span>':'')+'<h3 class="hud-font">'+esc(p.title)+'</h3>'+relBtn('p',p.id)+cmpBtn(p)+'</div>'+(isGuru()?'<div class="panel-head-right">'+visToggle('panel',p.id,annAcc)+'<button class="move-btn" data-moveann="up" data-aid="'+p.id+'" title="Geser ke atas (di antara pengumuman)">\u25b2</button><button class="move-btn" data-moveann="down" data-aid="'+p.id+'" title="Geser ke bawah (di antara pengumuman)">\u25bc</button>'+
         '<button class="icon-btn hf-admin-btn'+(hfOn?' active':'')+'" data-hftoggle="'+p.id+'" title="'+(hfOn?'Matikan tombol Highfive untuk pengumuman ini':'Aktifkan tombol Highfive untuk pengumuman ini')+'">\u270b</button>'+
         '<button class="icon-btn" data-editpanel="'+p.id+'" title="Edit pengumuman">\u270e</button><button class="icon-btn" data-delpanel="'+p.id+'">\u00d7</button></div>':'')+'</div>'+
       '<div class="panel-body">'+
