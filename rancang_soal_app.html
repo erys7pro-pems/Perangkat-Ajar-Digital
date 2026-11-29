@@ -135,7 +135,7 @@ const smatch=(r,i)=>{const q=(S.soal[r.id]||[])[i]||{},t=FS.q.trim().toLowerCase
 if(t&&!(((q.q||'')+' '+(r.indikator||'')).toLowerCase().includes(t)))return false;
 if(FS.materi&&r.materi!==FS.materi)return false;if(FS.level&&r.level!==FS.level)return false;if(FS.diff&&r.diff!==FS.diff)return false;if(FS.bentuk&&r.bentuk!==FS.bentuk)return false;if(FS.ket&&getKet(r)!==FS.ket)return false;
 if(FS.st==='Belum lengkap'&&filled(r,i))return false;if(FS.st==='Sudah lengkap'&&!filled(r,i))return false;if(FS.st==='Ada gambar'&&!(q.imgs&&q.imgs.length))return false;return true};
-function applyFS(){let n=0,tt=0;document.querySelectorAll('#t2 .q[data-rid]').forEach(c=>{tt++;const r=S.rows.find(x=>x.id===c.dataset.rid),ok=!!r&&smatch(r,+c.dataset.qi);c.style.display=ok?'':'none';if(ok)n++});const e=$('#scnt');if(e)e.textContent='Menampilkan '+n+' dari '+tt+' soal';fit2()}
+function applyFS(){let n=0,tt=0,m=0;document.querySelectorAll('#t2 .q[data-rid]').forEach(c=>{tt++;const r=S.rows.find(x=>x.id===c.dataset.rid),ok=!!r&&smatch(r,+c.dataset.qi);c.style.display=ok?'':'none';if(ok){n++;if(r.bentuk==='Pilihan Ganda')m++}});const e=$('#scnt');if(e)e.textContent='Menampilkan '+n+' dari '+tt+' soal · Ekspor template impor: '+m+' soal Pilihan Ganda'+(n>m?' ('+(n-m)+' bentuk lain dilewati)':'');fit2()}
 const fsel2=(k,list)=>`<select data-sf="${k}"><option value="">Semua</option>${list.map(x=>`<option${x===FS[k]?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
 addEventListener('resize',()=>{if($('#t1').classList.contains('on'))fit();if($('#t2').classList.contains('on'))fit2()});
 function r1(){const st=starts();
@@ -174,10 +174,11 @@ h+=`<div data-rid="${r.id}" data-qi="${i}" class="q${hc(r.materi)===null?' nm':'
 <label>Teks soal</label><textarea data-s="${r.id}" data-i="${i}" data-f="q">${esc(q.q)}</textarea><div class="im" data-s="${r.id}" data-i="${i}">${imHtml(q)}</div>
 ${isPG(r.bentuk)?['a','b','c','d','e'].map(k=>`<div class="o${kset(q.key).includes(k.toUpperCase())?' ok':''}" data-opt="${k.toUpperCase()}"><b>${k.toUpperCase()}.</b><textarea rows="1" data-s="${r.id}" data-i="${i}" data-f="${k}" placeholder="Opsi ${k.toUpperCase()}${k==='e'?' (opsional)':''}">${esc(q[k])}</textarea></div>`).join('')+`<div class="kc" data-s="${r.id}" data-i="${i}"><b>Kunci:</b>${[...'ABCDE'].map(L=>`<button type="button" class="kb${kset(q.key).includes(L)?' on':''}" data-kc="${L}" title="${r.bentuk==='Pilihan Ganda'?'Pilih kunci':'Pilih / lepas (boleh lebih dari satu)'}">${L}</button>`).join('')}<input data-s="${r.id}" data-i="${i}" data-f="key" value="${esc(q.key)}" placeholder="atau ketik, mis. ${r.bentuk==='Pilihan Ganda'?'B':'A, C'}"></div>`
 :r.bentuk==='Benar-Salah'?`<label style="margin-top:6px">Kunci jawaban (pernyataan di atas)</label><select data-s="${r.id}" data-i="${i}" data-f="key">${['','Benar','Salah'].map(x=>`<option${x===q.key?' selected':''}>${x}</option>`).join('')}</select>`:`<label style="margin-top:6px">Kunci jawaban / pedoman penskoran</label><textarea data-s="${r.id}" data-i="${i}" data-f="key">${esc(q.key)}</textarea>`}
+${r.bentuk==='Pilihan Ganda'?`<label style="margin-top:8px">Pembahasan (opsional · ikut diekspor ke template impor)</label><textarea data-s="${r.id}" data-i="${i}" data-f="pem">${esc(q.pem)}</textarea>`:''}
 </div>`}return h}).join('');
 const fbar=`<div class="g" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:10px;align-items:end"><div style="grid-column:span 2"><label>Cari (teks soal / indikator)</label><input data-sq placeholder="Ketik kata kunci" value="${esc(FS.q)}"></div>
 <div><label>Materi</label>${fsel2('materi',[...new Set([...S.materi,...S.rows.map(r=>r.materi)].filter(Boolean))])}</div><div><label>Level</label>${fsel2('level',LV)}</div><div><label>Kesulitan</label>${fsel2('diff',DF)}</div><div><label>Bentuk</label>${fsel2('bentuk',BT)}</div><div><label>Keterangan</label>${fsel2('ket',KT)}</div><div><label>Status</label>${fsel2('st',['Belum lengkap','Sudah lengkap','Ada gambar'])}</div>
-<div><button class="b s" data-act="fs-reset">Reset filter</button></div></div><p id="scnt" class="m" style="margin-bottom:0"></p>`;
+<div><button class="b s" data-act="fs-reset">Reset filter</button></div><div><button class="b" data-act="x-impor" title="Mengikuti filter di atas">⬇ Ekspor Template Impor (.docx)</button></div></div><p id="scnt" class="m" style="margin-bottom:0"></p><p class="m" style="margin:4px 0 0">Ekspor Template Impor mengikuti filter di atas dan hanya memuat soal <b>Pilihan Ganda</b> (format Template Impor Soal Pilihan Ganda v3; nomor diurutkan ulang mulai 1).</p>`;
 $('#t2').innerHTML=`<div class="card"><h2>Input Soal</h2><p class="m">Terisi lengkap: <b id="dn">${done}</b> / ${tot()} soal</p><p class="m">Tempel gambar dengan <b>Ctrl+V</b> di dalam kotak teks soal (gambar otomatis dikecilkan). Gambar ikut tersimpan di proyek (.json) dan di ekspor Word.</p><p class="m">Klik kepala kartu (nomor soal) atau label materi untuk langsung melompat ke baris soal tersebut di tab Kisi-kisi.</p>${S.materi.length?`<p class="m" style="margin-bottom:0">Warna materi (urutan ajar): ${S.materi.map((m,i)=>`<span class="lg" style="background:hsl(${hc(m)} 65% 34%)">${i+1}. ${esc(m)}</span>`).join('')}</p>`:''}${fbar}</div>${body}`;applyFS()}
 function upd2(){let n=0;S.rows.forEach(r=>{for(let i=0;i<J(r);i++)if(filled(r,i))n++});const e=$('#dn');if(e)e.textContent=n}
 
@@ -227,6 +228,61 @@ dl(new Blob(['\ufeff'+L.join('\r\n')],{type:'text/csv;charset=utf-8'}),name+'.cs
 function dl(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 const fn=s=>((S.meta.mapel||'soal')+'-'+s).replace(/[^\w-]+/g,'_');
 
+/* EKSPOR TEMPLATE IMPOR SOAL PILIHAN GANDA v3 (.docx asli, tanpa library) */
+const crcT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=crcT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zipStore(files){const enc=new TextEncoder(),parts=[],cd=[];let off=0;
+files.forEach(f=>{const nm=enc.encode(f.n),crc=crc32(f.d),sz=f.d.length;
+const lh=new DataView(new ArrayBuffer(30));lh.setUint32(0,0x04034b50,true);lh.setUint16(4,20,true);lh.setUint16(6,0x0800,true);lh.setUint16(12,0x21,true);lh.setUint32(14,crc,true);lh.setUint32(18,sz,true);lh.setUint32(22,sz,true);lh.setUint16(26,nm.length,true);
+parts.push(new Uint8Array(lh.buffer),nm,f.d);
+const ch=new DataView(new ArrayBuffer(46));ch.setUint32(0,0x02014b50,true);ch.setUint16(4,20,true);ch.setUint16(6,20,true);ch.setUint16(8,0x0800,true);ch.setUint16(14,0x21,true);ch.setUint32(16,crc,true);ch.setUint32(20,sz,true);ch.setUint32(24,sz,true);ch.setUint16(28,nm.length,true);ch.setUint32(42,off,true);
+cd.push(new Uint8Array(ch.buffer),nm);off+=30+nm.length+sz});
+const cs=cd.reduce((a,b)=>a+b.length,0),ez=new DataView(new ArrayBuffer(22));ez.setUint32(0,0x06054b50,true);ez.setUint16(8,files.length,true);ez.setUint16(10,files.length,true);ez.setUint32(12,cs,true);ez.setUint32(16,off,true);
+const all=[...parts,...cd,new Uint8Array(ez.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;all.forEach(b=>{out.set(b,p);p+=b.length});return out}
+const xe=s=>String(s??'').replace(/[^\t\n\r\u0020-\uD7FF\uE000-\uFFFD\u{10000}-\u{10FFFF}]/gu,'').replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+/* items: [{no,q,opts:[a,b,c,d(,e)],key,poin,pem,imgs:[{d,w,h}]}] -> Uint8Array (.docx) */
+function buildImporDocx(items){
+const W='xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const wt=s=>String(s??'').split(/\r?\n/).map(l=>`<w:t xml:space="preserve">${xe(l)}</w:t>`).join('<w:br/>');
+const wr=(t,b)=>`<w:r>${b?'<w:rPr><w:b w:val="1"/><w:bCs w:val="1"/></w:rPr>':''}${wt(t)}</w:r>`;
+const has=t=>String(t??'').trim()!=='';
+const wp=x=>`<w:p><w:pPr><w:spacing w:after="160" w:lineRule="auto"/></w:pPr>${x}</w:p>`;
+const media=[],rels=[],exts=new Set();let ij=0;
+const pic=m=>{const mt=/^data:image\/(\w+);base64,(.+)$/.exec(m.d||'');if(!mt)return '';const ext=mt[1]==='jpeg'?'jpg':mt[1];if(!/^(jpg|png|gif)$/.test(ext))return '';
+const bin=atob(mt[2]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+const j=++ij;media.push({n:'word/media/image'+j+'.'+ext,d:u});exts.add(ext);rels.push(`<Relationship Id="rIdI${j}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${j}.${ext}"/>`);
+const w0=m.w>0&&m.h>0?Math.min(m.w,380):300,h0=m.w>0&&m.h>0?Math.round(m.h*w0/m.w):200,cx=w0*9525,cy=h0*9525;
+return `<w:r><w:br/></w:r><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${j}" name="Gambar ${j}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${j}" name="image${j}.${ext}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rIdI${j}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`};
+let body='',absN='',nums='';
+items.forEach((it,k)=>{const id=k+1;
+absN+=`<w:abstractNum w:abstractNumId="${id}"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="lowerLetter"/><w:lvlText w:val="%1."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="720" w:hanging="360"/></w:pPr><w:rPr><w:u w:val="none"/></w:rPr></w:lvl></w:abstractNum>`;
+nums+=`<w:num w:numId="${id}"><w:abstractNumId w:val="${id}"/></w:num>`;
+body+=wp(wr('No: '+it.no,1))
++wp(wr('Soal: ',1)+(has(it.q)?wr(it.q):'')+(it.imgs||[]).map(pic).join(''))
++wp(wr('Opsi:',1))
++it.opts.map(o=>`<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="${id}"/></w:numPr><w:ind w:left="720" w:hanging="360"/></w:pPr>${has(o)?wr(o):''}</w:p>`).join('')
++wp(wr('Kunci Jawaban:',1)+wr(' '+it.key))
++wp(wr('Poin: ',1)+(has(it.poin)?wr(it.poin):''))
++wp(has(it.pem)?wr('Pembahasan: ',1)+wr(it.pem):wr('Pembahasan:',1))
++wp('')});
+const doc=H+`<w:document ${W} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:headerReference r:id="rId6" w:type="default"/><w:pgSz w:w="12240" w:h="15840" w:orient="portrait"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/><w:pgNumType w:start="1"/></w:sectPr></w:body></w:document>`;
+const hdr=H+`<w:hdr ${W}><w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:rPr><w:b w:val="1"/><w:bCs w:val="1"/><w:i w:val="1"/><w:iCs w:val="1"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr><w:t xml:space="preserve">Template Impor Soal Pilihan Ganda v3</w:t></w:r></w:p><w:p/></w:hdr>`;
+const sty=H+`<w:styles ${W}><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:cs="Arial" w:eastAsia="Arial" w:hAnsi="Arial"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="id-ID"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:styleId="Normal" w:default="1"><w:name w:val="Normal"/></w:style></w:styles>`;
+const R='http://schemas.openxmlformats.org/officeDocument/2006/relationships/',O='application/vnd.openxmlformats-officedocument.wordprocessingml.';
+const ct=H+`<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${[...exts].map(e=>`<Default Extension="${e}" ContentType="image/${e==='jpg'?'jpeg':e}"/>`).join('')}<Override PartName="/word/document.xml" ContentType="${O}document.main+xml"/><Override PartName="/word/styles.xml" ContentType="${O}styles+xml"/><Override PartName="/word/numbering.xml" ContentType="${O}numbering+xml"/><Override PartName="/word/header1.xml" ContentType="${O}header+xml"/></Types>`;
+const rt=H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}officeDocument" Target="word/document.xml"/></Relationships>`;
+const dr=H+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId4" Type="${R}numbering" Target="numbering.xml"/><Relationship Id="rId5" Type="${R}styles" Target="styles.xml"/><Relationship Id="rId6" Type="${R}header" Target="header1.xml"/>${rels.join('')}</Relationships>`;
+const enc=new TextEncoder(),T=(n,x)=>({n,d:enc.encode(x)});
+return zipStore([T('[Content_Types].xml',ct),T('_rels/.rels',rt),T('word/document.xml',doc),T('word/_rels/document.xml.rels',dr),T('word/styles.xml',sty),T('word/numbering.xml',H+`<w:numbering ${W}>${absN}${nums}</w:numbering>`),T('word/header1.xml',hdr),...media])}
+function exportImpor(){const items=[];let bad=0;
+S.rows.forEach(r=>{for(let i=0;i<J(r);i++){if(!smatch(r,i)||r.bentuk!=='Pilihan Ganda')continue;
+const q=(S.soal[r.id]||[])[i]||{};if(!filled(r,i))bad++;
+const opts=['a','b','c','d'].map(k=>q[k]||'');if((q.e||'').trim())opts.push(q.e);
+items.push({no:items.length+1,q:q.q||'',opts,key:(kset(q.key)[0]||'').toLowerCase(),poin:r.skor??'',pem:q.pem||'',imgs:q.imgs||[]})}});
+if(!items.length)return alert('Tidak ada soal Pilihan Ganda yang cocok dengan filter saat ini.');
+if(bad&&!confirm(bad+' dari '+items.length+' soal belum lengkap (teks soal, opsi A–D, atau kunci masih kosong) dan akan diekspor apa adanya. Lanjutkan?'))return;
+dl(new Blob([buildImporDocx(items)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'}),fn('impor')+'.docx')}
+
 /* EVENTS */
 document.addEventListener('input',e=>{const d=e.target.dataset;if(!d)return;
 if(e.target.tagName==='TEXTAREA'&&e.target.closest('#t1,#t2'))autosize(e.target);
@@ -265,6 +321,7 @@ if(a==='x-all')exportDoc([kisiHtml(),soalHtml(),kunciHtml()],fn('lengkap'));
 if(a==='x-kisi')exportDoc([kisiHtml()],fn('kisi-kisi'));
 if(a==='x-fkisi'||a==='x-fcsv'){const rs=S.rows.filter(fmatch);if(!rs.length)return alert('Tidak ada baris yang cocok dengan filter.');a==='x-fkisi'?exportDoc([kisiHtml(rs)],fn('kisi-kisi-terfilter')):exportCsv(rs,fn('kisi-kisi-terfilter'))}
 if(a==='x-soal')exportDoc([soalHtml()],fn('naskah'));
+if(a==='x-impor')exportImpor();
 if(a==='x-kunci')exportDoc([kunciHtml()],fn('kunci'))});
 document.addEventListener('change',e=>{if(e.target.id!=='imp')return;const f=e.target.files[0];if(!f)return;if((S.rows.length||S.materi.length)&&!confirm('Data saat ini akan diganti dengan isi file. Lanjutkan?')){e.target.value='';return}const rd=new FileReader();rd.onload=()=>{try{const o=JSON.parse(rd.result);if(!o||typeof o!=='object'||!Array.isArray(o.rows||[]))throw 0;S=o;norm();save();r0();alert('Proyek berhasil dimuat.')}catch(x){alert('File proyek tidak valid.')}};rd.readAsText(f);e.target.value=''});
 go(0);
