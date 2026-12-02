@@ -665,6 +665,11 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .ib[data-tip]::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 7px);z-index:30;white-space:nowrap;background:var(--panel);color:var(--text);border:1px solid var(--cyan-dim);padding:4px 9px;font-size:12px;font-weight:400;font-style:normal;font-family:inherit;letter-spacing:0;text-transform:none;text-align:left;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;visibility:hidden;transform:translateY(-3px);transition:opacity .12s,transform .12s;pointer-events:none;}
 .ib:hover::after,.ib:focus-visible::after{opacity:1;visibility:visible;transform:none;}
 .panel-head-left h3{min-width:4.5em;}
+
+.menu-list-item.mv-new{margin-top:8px;border-style:dashed;}
+.mv-newbox{margin-top:8px;}
+.mv-newbox[hidden]{display:none;}
+.mv-newbox input{width:100%;box-sizing:border-box;}
 </style>
 </head>
 <body>
@@ -1432,7 +1437,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
             var cur = x.id===from.id;
             return '<button class="menu-list-item" data-pp="'+x.id+'"'+(cur?' disabled':'')+'><span class="ml-name">'+esc(x.title)+'</span>'+sfx(x)+(cur?'<span class="ml-new">panel asal</span>':'<span class="mv-count">'+(x.subpanels||[]).length+' sub-panel</span>')+'</button>';
           }).join('')+'</div>' : '<div class="hist-empty">MENU INI BELUM PUNYA PANEL INFORMASI</div>')+
-          '<div class="mv-sum" data-sum></div><div class="modal-actions"><button class="btn" data-close>BATAL</button><button class="btn btn-primary" data-do disabled>PINDAHKAN</button></div></div>';
+          '<button class="menu-list-item mv-new'+(sel.panelId==='__new'?' active':'')+'" data-newp><span class="ml-name">+ Buat panel baru di menu ini</span></button><div class="mv-newbox" data-newbox'+(sel.panelId==='__new'?'':' hidden')+'><input data-newtitle type="text" placeholder="Judul panel baru" maxlength="80" value="'+esc(sel.newTitle||'')+'"></div><div class="mv-sum" data-sum></div><div class="modal-actions"><button class="btn" data-close>BATAL</button><button class="btn btn-primary" data-do disabled>PINDAHKAN</button></div></div>';
       }
       ov.innerHTML = h;
       ov.querySelectorAll('[data-close]').forEach(function(b){ b.onclick = function(){ closeOverlay(ov); }; });
@@ -1445,13 +1450,35 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
           ov.querySelectorAll('[data-pp]').forEach(function(b){ var t = b.textContent.toLowerCase(); b.style.display = words.every(function(w){ return t.indexOf(w)!==-1; }) ? '' : 'none'; });
         });
       }
-      ov.querySelectorAll('[data-pp]').forEach(function(b){ b.onclick = function(){ sel.panelId = b.getAttribute('data-pp'); upd(); }; });
+      ov.querySelectorAll('[data-pp]').forEach(function(b){ b.onclick = function(){ sel.panelId = b.getAttribute('data-pp'); var nb2 = ov.querySelector('[data-newbox]'); if(nb2) nb2.hidden = true; upd(); }; });
+      var np = ov.querySelector('[data-newp]'), nt = ov.querySelector('[data-newtitle]'), nb = ov.querySelector('[data-newbox]');
+      if(np) np.onclick = function(){ sel.panelId = '__new'; if(nb) nb.hidden = false; upd(); if(nt) nt.focus(); };
+      if(nt){
+        nt.addEventListener('input', function(){ sel.newTitle = nt.value; upd(); });
+        nt.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); var g2 = ov.querySelector('[data-do]'); if(g2 && !g2.disabled) g2.click(); } });
+      }
+      if(sel.panelId==='__new') upd();
       var go = ov.querySelector('[data-do]');
-      if(go) go.onclick = function(){ closeOverlay(ov, function(){ if(applySubMove(fromPid, subId, sel.panelId) && afterMove) afterMove(); }); };
+      if(go) go.onclick = function(){
+        var target = sel.panelId;
+        if(target==='__new'){
+          var title = (sel.newTitle||'').trim(); if(!title) return;
+          var np2 = {id:uid(), menuId:sel.menuId, type:'info', title:title, newAt:Date.now(), subpanels:[]};
+          state.panels.push(np2); target = np2.id; // disimpan bersama pemindahan (satu kali simpan)
+        }
+        closeOverlay(ov, function(){ if(applySubMove(fromPid, subId, target) && afterMove) afterMove(); });
+      };
     }
     function upd(){
       var d = sel.panelId && findP(sel.panelId), sumEl = ov.querySelector('[data-sum]'), go = ov.querySelector('[data-do]');
       ov.querySelectorAll('[data-pp]').forEach(function(b){ b.classList.toggle('active', b.getAttribute('data-pp')===sel.panelId); });
+      var npb = ov.querySelector('[data-newp]'); if(npb) npb.classList.toggle('active', sel.panelId==='__new');
+      if(sel.panelId==='__new'){
+        var nt2 = (sel.newTitle||'').trim(), nm = menuById(sel.menuId), nr = ACCESS_RANK[itemAccess(nm)]||0, sr2 = ACCESS_RANK[itemAccess(s)]||0;
+        var nw = nr>sr2 ? (nr===2 ? 'Menu tujuan khusus guru: sub-panel ini tidak akan terlihat oleh murid maupun petugas.' : 'Menu tujuan khusus petugas: sub-panel ini tidak akan terlihat oleh murid.') : '';
+        sumEl.innerHTML = nt2 ? 'Panel baru <b>'+esc(nt2)+'</b> akan dibuat di menu <b>'+esc(nm?nm.name:'-')+'</b>, lalu sub-panel dipindahkan ke sana. Relasi sub-panel ikut terbawa.'+(nw?'<div class="mv-warn">'+esc(nw)+'</div>':'') : 'Tulis judul panel baru pada kolom di atas.';
+        go.disabled = !nt2; return;
+      }
       if(!d){ sumEl.innerHTML = ''; go.disabled = true; return; }
       var dm = menuById(d.menuId);
       var rank = Math.max(ACCESS_RANK[itemAccess(dm)]||0, ACCESS_RANK[itemAccess(d)]||0), sr = ACCESS_RANK[itemAccess(s)]||0;
