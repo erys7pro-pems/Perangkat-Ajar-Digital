@@ -718,6 +718,22 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .tl-srcline{margin-top:12px;font-size:13.5px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
 .tl-srcline b{color:var(--text);}
 .tl-srcline .btn{padding:4px 10px;font-size:12.5px;}
+
+/* Tombol pop-up halaman di samping hyperlink sub-panel */
+.sub-linkrow{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:7px;}
+.sub-linkrow .sub-link{margin-top:0;}
+.ib.sub-pop{width:28px;height:26px;margin:0;border:1px solid var(--line);background:none;color:var(--muted);}
+.ib.sub-pop:hover{color:var(--cyan);border-color:var(--cyan-dim);}
+.pop-modal{width:min(1100px,96vw);max-width:none;height:min(86vh,900px);padding:0;display:flex;flex-direction:column;overflow:hidden;}
+.pop-head{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap;}
+.pop-ti{flex:1;min-width:160px;}
+.pop-t{font-size:15px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pop-u{font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pop-head .btn{padding:6px 12px;font-size:13px;text-decoration:none;display:inline-block;}
+.pop-note{padding:6px 14px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line);background:var(--bg);}
+.pop-body{position:relative;flex:1;min-height:0;background:#fff;}
+.pop-body iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;background:#fff;}
+.pop-load{position:absolute;left:0;right:0;top:0;bottom:0;display:flex;align-items:center;justify-content:center;color:#555;font-size:14px;pointer-events:none;}
 </style>
 </head>
 <body>
@@ -1280,6 +1296,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     wireCompare(app);
     wireRows(app);
     wireTlSrc(app);
+    wirePops(app);
     updateCmpTray();
     if(tlMode) wireTimeline();
     var lyb = app.querySelector('[data-layout]'); if(lyb) lyb.addEventListener('click', function(){ layoutModal(); });
@@ -2377,6 +2394,42 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     };
   }
 
+
+  // ---- Hyperlink sub-panel: tombol untuk membuka halaman tautan sebagai pop-up (iframe) ----
+  var IB_POP = '<svg class="ibi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18"/></svg>';
+  function subLinkHtml(s){
+    if(!s.linkUrl) return '';
+    var label = s.linkLabel || s.linkUrl, pop = safeHref(s.linkUrl);
+    return '<div class="sub-linkrow"><a class="sub-link" href="'+esc(s.linkUrl)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'+
+      (pop ? '<button class="ib sub-pop" data-popurl="'+esc(pop)+'" data-poptitle="'+esc(label)+'" data-tip="Buka sebagai pop-up halaman" aria-label="Buka sebagai pop-up halaman">'+IB_POP+'</button>' : '')+'</div>';
+  }
+  // Alamat tertentu diubah ke bentuk yang boleh ditampilkan dalam pop-up (YouTube, Vimeo, Google Drive/Docs/Sheets/Slides)
+  function embedUrl(u){
+    var m;
+    if((m = u.match(/^https?:\/\/(?:www\.|m\.)?youtube\.com\/watch\?(?:[^#]*&)?v=([\w-]{6,})/i))) return 'https://www.youtube.com/embed/'+m[1];
+    if((m = u.match(/^https?:\/\/youtu\.be\/([\w-]{6,})/i))) return 'https://www.youtube.com/embed/'+m[1];
+    if((m = u.match(/^https?:\/\/vimeo\.com\/(\d+)/i))) return 'https://player.vimeo.com/video/'+m[1];
+    if((m = u.match(/^https?:\/\/drive\.google\.com\/file\/d\/([\w-]+)/i))) return 'https://drive.google.com/file/d/'+m[1]+'/preview';
+    if((m = u.match(/^https?:\/\/docs\.google\.com\/(document|spreadsheets|presentation)\/d\/([\w-]+)/i))) return 'https://docs.google.com/'+m[1]+'/d/'+m[2]+'/preview';
+    return u;
+  }
+  function openPagePopup(url, title){
+    var src = embedUrl(url), host = '';
+    try{ host = new URL(url).hostname; }catch(e){}
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    ov.innerHTML = '<div class="modal pop-modal"><div class="pop-head"><div class="pop-ti"><div class="pop-t">'+esc(title||host||url)+'</div><div class="pop-u">'+esc(host||url)+'</div></div>'+
+      '<a class="btn" href="'+esc(url)+'" target="_blank" rel="noopener">Buka di tab baru</a><button class="btn" data-close>Tutup</button></div>'+
+      '<div class="pop-note">Jika halaman tampak kosong atau menolak ditampilkan (banyak situs memblokir tampilan dalam pop-up), gunakan <b>Buka di tab baru</b>.</div>'+
+      '<div class="pop-body"><div class="pop-load" data-popload>Memuat halaman\u2026</div><iframe src="'+esc(src)+'" title="'+esc(title||host||'Halaman tautan')+'" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation" allow="fullscreen; encrypted-media; picture-in-picture" allowfullscreen referrerpolicy="no-referrer"></iframe></div></div>';
+    ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
+    var fr = ov.querySelector('iframe'), ld = ov.querySelector('[data-popload]');
+    fr.addEventListener('load', function(){ if(ld) ld.remove(); });
+  }
+  function wirePops(root){
+    root.querySelectorAll('[data-popurl]').forEach(function(b){ b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); openPagePopup(b.getAttribute('data-popurl'), b.getAttribute('data-poptitle')); }); });
+  }
+
   // ---- Drag & drop wiring (native HTML5 DnD) ----
   function wireDragAndDrop(app){
     var draggedPanelId = null;
@@ -2528,7 +2581,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
         subParasHtml(s.subtitle)+tagsHtml(s)+
         relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+
         (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
-        (s.linkUrl?'<a class="sub-link" href="'+esc(s.linkUrl)+'" target="_blank" rel="noopener">'+esc(s.linkLabel||s.linkUrl)+'</a>':'')+
+        subLinkHtml(s)+
       '</div>';
     }).join('');
     var hasMore = subsList.length > 2;
@@ -3028,7 +3081,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       '</div>'+
       relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+
       (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
-      (s.linkUrl?'<a class="sub-link" href="'+esc(s.linkUrl)+'" target="_blank" rel="noopener">'+esc(s.linkLabel||s.linkUrl)+'</a>':'')+
+      subLinkHtml(s)+
       (g?'<div class="sub-tile-move"><button class="move-btn mv-to" data-movesubto title="Pindahkan ke panel atau menu lain">\u2197 PINDAH</button><button class="move-btn" data-movesub="left\" title="Pindah ke kiri"'+(idx===0?' disabled':'')+'>\u25c0</button><button class="move-btn" data-movesub="right" title="Pindah ke kanan"'+(idx===total-1?' disabled':'')+'>\u25b6</button></div>':'')+
     '</div>';
   }
@@ -3069,6 +3122,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       wireRel(row);
       wireTags(row);
       wireTlSrc(row);
+      wirePops(row);
       row.querySelectorAll('[data-movesubto]').forEach(function(btn){
         btn.addEventListener('click', function(){ moveSubModal(panelId, btn.closest('[data-subid]').getAttribute('data-subid'), refresh); });
       });
