@@ -626,6 +626,25 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
 .imp-t tr.err td{color:var(--red);}
 .imp-t .imp-st{white-space:nowrap;font-size:12px;}
 .tl-cat{display:inline-block;font-size:12px;color:var(--muted);border:1px solid var(--line);padding:0 8px;margin-left:6px;}
+
+/* Tampilan baris untuk panel */
+.panel-rows{display:flex;flex-direction:column;gap:8px;}
+.prow{display:flex;align-items:center;gap:14px;padding:12px 14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--cyan-dim);cursor:pointer;min-width:0;}
+.prow:hover{border-left-color:var(--cyan);background:color-mix(in srgb, var(--cyan) 7%, var(--panel));}
+.prow.ann{border-left-color:var(--amber);}
+.prow:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px;}
+.prow-kind{flex-shrink:0;min-width:84px;text-align:center;font-size:12px;color:var(--cyan);border:1px solid var(--cyan-dim);padding:0 7px;}
+.prow.ann .prow-kind{color:var(--amber);border-color:var(--amber);}
+.prow-main{flex:1;min-width:0;}
+.prow-t{font-size:15px;font-weight:600;overflow-wrap:anywhere;}
+.prow-sub{font-size:12.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.prow .tag-row{margin:6px 0 0;}
+.prow-meta{flex-shrink:0;font-size:12.5px;color:var(--muted);white-space:nowrap;}
+.prow-arrow{flex-shrink:0;color:var(--cyan-dim);font-size:22px;line-height:1;}
+.prow:hover .prow-arrow{color:var(--cyan);}
+@media (max-width:640px){.prow{flex-wrap:wrap;}.prow-meta{order:3;}}
+#gsearch-rows svg{width:13px;height:13px;vertical-align:-2px;margin-right:5px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;}
+#gsearch-rows[aria-pressed="true"]{color:var(--cyan);border-color:var(--cyan);background:color-mix(in srgb, var(--cyan) 12%, transparent);}
 </style>
 </head>
 <body>
@@ -1137,8 +1156,8 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
         updateFeedHtml()+
         (g?'<div class="vis-legend"><span class="vis-tri"></span>Biru: murid (petugas ikut lihat)<span class="vis-tri staff"></span>Ungu: khusus petugas<span class="vis-tri teacher"></span>Oranye: hanya guru<span>· Klik segitiga untuk gonta-ganti akses. Menu/panel oranye menyembunyikan dari murid & petugas; ungu menyembunyikan dari murid saja. · Seret tab menu (atau pakai panah ◀ ▶ di menu aktif) untuk mengatur urutan.</span></div>':'')+
         (g?'<div class="panel-toolbar"><button class="add-panel-btn" data-addpanel>+ Tambah panel</button>'+layoutButtonHtml()+'</div>':'')+
-        '<div class="gsearch"><div class="gsearch-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="global-search" type="search" placeholder="Cari panel atau sub-panel di semua menu..." autocomplete="off" aria-label="Cari panel atau sub-panel"><button class="gsearch-tags" id="gsearch-tags" title="Lihat semua tag">Tag</button><button class="gsearch-clear" id="gsearch-clear" title="Hapus pencarian" hidden>\u00d7</button></div><div class="gsearch-res" id="gsearch-res" hidden></div></div>'+
-        '<div class="panels-grid">'+panelsHtml+'</div>'))+
+        '<div class="gsearch"><div class="gsearch-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="global-search" type="search" placeholder="Cari panel atau sub-panel di semua menu..." autocomplete="off" aria-label="Cari panel atau sub-panel"><button class="gsearch-tags" id="gsearch-rows" aria-pressed="'+(rowMode?'true':'false')+'" title="Tampilkan panel sebagai baris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Baris</button><button class="gsearch-tags" id="gsearch-tags" title="Lihat semua tag">Tag</button><button class="gsearch-clear" id="gsearch-clear" title="Hapus pencarian" hidden>\u00d7</button></div><div class="gsearch-res" id="gsearch-res" hidden></div></div>'+
+        (rowMode&&panels.length?'<div class="panel-rows">'+panels.map(panelRowHtml).join('')+'</div>':'<div class="panels-grid">'+panelsHtml+'</div>')))+
       '</main>';
     // Komposisi baris: tiap kartu diberi jumlah panel di barisnya (data-per) sesuai rencana baris menu ini
     var gridEl = app.querySelector('.panels-grid');
@@ -1170,6 +1189,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     wireTasks(app);
     wireTags(app);
     wireCompare(app);
+    wireRows(app);
     updateCmpTray();
     if(tlMode) wireTimeline();
     var lyb = app.querySelector('[data-layout]'); if(lyb) lyb.addEventListener('click', function(){ layoutModal(); });
@@ -1553,9 +1573,9 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var m = menuById(p.menuId), ex = isExpired(p), g = isGuru();
     var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
     ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
-    ov.innerHTML = '<div class="modal wide"><h4 class="hud-font">'+esc(p.title)+'</h4><div class="sub"><span class="status-pill'+(ex?' expired':'')+'">'+(ex?'Sudah diumumkan':'Aktif')+'</span> Batas waktu: '+esc(formatDate(p.deadline))+' \u00b7 Menu: '+esc(m?m.name:'-')+'</div>'+
+    ov.innerHTML = '<div class="modal wide"><h4 class="hud-font">'+esc(p.title)+'</h4><div class="sub"><span class="status-pill'+(ex?' expired':'')+'">'+(ex?'Sudah diumumkan':'Aktif')+'</span> '+(p.deadline?'Batas waktu: '+esc(formatDate(p.deadline))+' \u00b7 ':'')+'Menu: '+esc(m?m.name:'-')+'</div>'+
       parasHtml(p.body, 'ann-body', 'margin-top:12px')+annMediaHtml(p,'ann-img')+tasksHtml(p)+
-      '<div class="modal-actions"><button class="btn" data-close>Tutup</button>'+(g?'<button class="btn" data-edit>Edit</button>':'')+(ex?'':'<button class="btn btn-primary" data-open>Buka di panel</button>')+'</div></div>';
+      '<div class="modal-actions"><button class="btn" data-close>Tutup</button>'+(g?'<button class="btn" data-edit>Edit</button>':'')+(ex||rowMode?'':'<button class="btn btn-primary" data-open>Buka di panel</button>')+'</div></div>';
     ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
     wireTasks(ov, function(id){ closeOverlay(ov, function(){ taskManagerModal(id); }); });
     var im = ov.querySelector('.ann-img'); if(im) im.addEventListener('click', function(){ openImageLightbox(im.getAttribute('src')); });
@@ -2183,6 +2203,32 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       var cl = ov.querySelector('[data-close]'); if(cl) cl.onclick = function(){ closeOverlay(ov); };
     }
     draw();
+  }
+
+
+  // ---- Tampilan baris: panel ditampilkan sebagai daftar baris ringkas (untuk semua peran); pilihan diingat di perangkat ----
+  var ROW_KEY = 'papan-panel-rows';
+  var rowMode = false;
+  try{ rowMode = localStorage.getItem(ROW_KEY)==='1'; }catch(e){}
+  function panelRowHtml(p){
+    var ann = p.type==='announcement', g = isGuru();
+    var subs = ann ? [] : (p.subpanels||[]).filter(function(x){ return subVisible(p, x); });
+    var sub = ann ? String(p.body||'').replace(/\s+/g, ' ').trim().slice(0, 140) : subs.slice(0, 4).map(function(x){ return x.title; }).join(' \u00b7 ')+(subs.length>4?' \u2026':'');
+    var meta = ann ? (p.deadline ? 'Batas waktu '+formatDate(p.deadline) : 'Pengumuman') : subs.length+' sub-panel';
+    var acc = (g && itemAccess(p)!=='student') ? ' \u00b7 '+(itemAccess(p)==='teacher'?'khusus guru':'khusus petugas') : '';
+    return '<div class="prow'+(ann?' ann':'')+'" role="button" tabindex="0" data-prow="'+p.id+'" data-pk="'+(ann?'a':'p')+'" title="'+(ann?'Buka pengumuman':'Buka panel')+'">'+
+      '<span class="prow-kind">'+(ann?'Pengumuman':'Panel')+'</span>'+
+      '<div class="prow-main"><div class="prow-t">'+esc(p.title)+(ann?'':newTag(p.newAt, panelEff(p)))+'</div>'+(sub?'<div class="prow-sub">'+esc(sub)+'</div>':'')+tagsHtml(p)+'</div>'+
+      '<span class="prow-meta">'+esc(meta+acc)+'</span>'+cmpBtn(p)+'<span class="prow-arrow">\u203a</span></div>';
+  }
+  function wireRows(root){
+    root.querySelectorAll('[data-prow]').forEach(function(r){
+      function open(){ var id = r.getAttribute('data-prow'); if(r.getAttribute('data-pk')==='a') openCalEvent(id); else openPanelDetail(id); }
+      r.addEventListener('click', function(e){ if(e.target.closest('button, a')) return; open(); });
+      r.addEventListener('keydown', function(e){ if((e.key==='Enter' || e.key===' ') && e.target===r){ e.preventDefault(); open(); } });
+    });
+    var tb = root.querySelector('#gsearch-rows');
+    if(tb) tb.addEventListener('click', function(){ rowMode = !rowMode; try{ localStorage.setItem(ROW_KEY, rowMode?'1':'0'); }catch(e){} render(); });
   }
 
   // ---- Drag & drop wiring (native HTML5 DnD) ----
