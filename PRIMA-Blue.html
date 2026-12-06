@@ -673,6 +673,60 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
 /* Agenda dari garis waktu di Kalender */
 .cal-chip.ag{border-left-color:var(--violet);background:color-mix(in srgb, var(--violet) 14%, transparent);}
 .cal-ev.ag-ev{border-left-color:var(--violet);}
+
+/* Alur: playlist sub-panel untuk menelusuri topik secara runut (khusus guru) */
+.sub-card>.rel-btn,.sub-tile .rel-btn{display:inline-block;margin:7px 6px 0 0;}
+.rel-btn.alurb{color:var(--amber);border-color:var(--amber);}
+.alur-pick{display:flex;flex-direction:column;gap:6px;margin:12px 0;max-height:34vh;overflow:auto;}
+.alur-pk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);padding:8px 12px;cursor:pointer;background:var(--bg);margin:0;}
+.alur-pk span{flex:1;min-width:0;overflow-wrap:anywhere;}
+.alur-pk em,.alur-li em{font-style:normal;font-size:12px;color:var(--muted);}
+.alur-pk input{width:auto;}
+.alur-new{display:flex;gap:8px;margin:10px 0;}
+.alur-new input{flex:1;min-width:0;}
+.alur-mgr{width:min(1040px,96vw);max-width:none;}
+.alur-cols{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-top:12px;}
+.alur-left{display:flex;flex-direction:column;gap:6px;max-height:62vh;overflow:auto;}
+.alur-li{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:9px 12px;border:1px solid var(--line);border-left:4px solid var(--cyan-dim);background:var(--bg);color:var(--text);cursor:pointer;font-family:inherit;}
+.alur-li span{flex:1;min-width:0;overflow-wrap:anywhere;font-size:14px;}
+.alur-li.on{border-left-color:var(--cyan);background:color-mix(in srgb, var(--cyan) 10%, var(--bg));}
+.alur-right{min-width:0;max-height:62vh;overflow:auto;}
+.alur-h{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.alur-name{flex:1;min-width:180px;font-size:16px;font-weight:600;}
+.alur-acts{display:flex;gap:8px;flex-wrap:wrap;}
+.alur-desc{width:100%;box-sizing:border-box;margin:10px 0;font-size:13.5px;}
+.alur-st{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);}
+.alur-st.gone .alur-stt{color:var(--red);}
+.alur-n{flex-shrink:0;width:26px;height:26px;border-radius:50%;border:1px solid var(--cyan-dim);color:var(--cyan);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:600;}
+.alur-sm{flex:1;min-width:0;}
+.alur-stt{font-size:14.5px;font-weight:600;overflow-wrap:anywhere;}
+.alur-loc{font-size:12px;color:var(--muted);margin:2px 0 6px;}
+.alur-note{width:100%;box-sizing:border-box;font-size:13px;}
+.alur-sa{display:flex;gap:4px;align-items:center;flex-shrink:0;}
+.alur-sa .btn{padding:4px 10px;font-size:12.5px;}
+.alur-add{margin-top:12px;border:1px solid var(--line);padding:8px 12px;background:var(--bg);}
+.alur-add summary{cursor:pointer;font-weight:600;color:var(--cyan);font-size:14px;}
+.alur-cands{display:flex;flex-direction:column;gap:4px;margin-top:8px;max-height:30vh;overflow:auto;}
+.alur-cd{display:block;width:100%;text-align:left;padding:7px 10px;border:1px solid var(--line);background:var(--panel);color:var(--text);cursor:pointer;font-family:inherit;font-size:13.5px;}
+.alur-cd small{display:block;color:var(--muted);font-size:11.5px;}
+.alur-cd:hover{border-color:var(--cyan-dim);}
+.alur-player{width:min(1020px,96vw);max-width:none;}
+.alur-grid{display:grid;grid-template-columns:240px 1fr;gap:18px;margin-top:12px;}
+.alur-navl{display:flex;flex-direction:column;gap:4px;max-height:56vh;overflow:auto;}
+.alur-nv{display:flex;gap:10px;align-items:center;text-align:left;width:100%;padding:7px 8px;border:none;border-left:3px solid transparent;background:none;color:var(--muted);cursor:pointer;font-family:inherit;font-size:13px;}
+.alur-nv:hover{color:var(--text);}
+.alur-nv.on{border-left-color:var(--cyan);color:var(--text);background:color-mix(in srgb, var(--cyan) 10%, transparent);}
+.alur-nv .alur-n{width:22px;height:22px;font-size:11.5px;}
+.alur-main{min-width:0;max-height:56vh;overflow:auto;}
+.alur-kick{font-size:12.5px;color:var(--muted);}
+.alur-main .ann-img{max-height:240px;}
+.alur-notebox{margin-top:14px;padding:10px 12px;border-left:3px solid var(--amber);background:color-mix(in srgb, var(--amber) 10%, transparent);font-size:13.5px;line-height:1.55;white-space:pre-line;}
+.alur-notebox b{display:block;font-size:12px;color:var(--amber);margin-bottom:2px;}
+.alur-bar{height:3px;background:var(--line);margin:12px 0 4px;}
+.alur-bar i{display:block;height:100%;background:var(--cyan);}
+.alur-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}
+.alur-foot .alur-cnt{flex:1;font-size:13px;color:var(--muted);}
+@media (max-width:700px){.alur-cols,.alur-grid{grid-template-columns:1fr;}.alur-navl{max-height:110px;}.alur-left{max-height:140px;}}
 </style>
 </head>
 <body>
@@ -1184,7 +1238,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
         updateFeedHtml()+
         (g?'<div class="vis-legend"><span class="vis-tri"></span>Biru: murid (petugas ikut lihat)<span class="vis-tri staff"></span>Ungu: khusus petugas<span class="vis-tri teacher"></span>Oranye: hanya guru<span>· Klik segitiga untuk gonta-ganti akses. Menu/panel oranye menyembunyikan dari murid & petugas; ungu menyembunyikan dari murid saja. · Seret tab menu (atau pakai panah ◀ ▶ di menu aktif) untuk mengatur urutan.</span></div>':'')+
         (g?'<div class="panel-toolbar"><button class="add-panel-btn" data-addpanel>+ Tambah panel</button>'+layoutButtonHtml()+'</div>':'')+
-        '<div class="gsearch"><div class="gsearch-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="global-search" type="search" placeholder="Cari panel atau sub-panel di semua menu..." autocomplete="off" aria-label="Cari panel atau sub-panel"><button class="gsearch-tags" id="gsearch-rows" aria-pressed="'+(rowMode?'true':'false')+'" title="Tampilkan panel sebagai baris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Baris</button><button class="gsearch-tags" id="gsearch-tags" title="Lihat semua tag">Tag</button><button class="gsearch-clear" id="gsearch-clear" title="Hapus pencarian" hidden>\u00d7</button></div><div class="gsearch-res" id="gsearch-res" hidden></div></div>'+
+        '<div class="gsearch"><div class="gsearch-box"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="global-search" type="search" placeholder="Cari panel atau sub-panel di semua menu..." autocomplete="off" aria-label="Cari panel atau sub-panel">'+(isGuru()?'<button class="gsearch-tags" id="gsearch-alur" title="Kelola alur: urutan sub-panel untuk menelusuri topik secara runut">Alur</button>':'')+'<button class="gsearch-tags" id="gsearch-rows" aria-pressed="'+(rowMode?'true':'false')+'" title="Tampilkan panel sebagai baris"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Baris</button><button class="gsearch-tags" id="gsearch-tags" title="Lihat semua tag">Tag</button><button class="gsearch-clear" id="gsearch-clear" title="Hapus pencarian" hidden>\u00d7</button></div><div class="gsearch-res" id="gsearch-res" hidden></div></div>'+
         (rowMode&&panels.length?'<div class="panel-rows">'+panels.map(panelRowHtml).join('')+'</div>':'<div class="panels-grid">'+panelsHtml+'</div>')))+
       '</main>';
     // Komposisi baris: tiap kartu diberi jumlah panel di barisnya (data-per) sesuai rencana baris menu ini
@@ -1219,6 +1273,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     wireCompare(app);
     wireRows(app);
     wireTlSrc(app);
+    wireAlur(app);
     wirePops(app);
     updateCmpTray();
     if(tlMode) wireTimeline();
@@ -2413,6 +2468,150 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var ed = ov.querySelector('[data-edit]'); if(ed) ed.onclick = function(){ closeOverlay(ov, function(){ tlForm(e); }); };
   }
 
+
+  // ---- Alur (playlist sub-panel): urutan sub-panel untuk menelusuri sebuah topik secara runut; khusus guru ----
+  // Data: state.playlists = [{id, name, desc?, items:[{id, sid, note?}], createdAt}]; sub-panel dirujuk lewat id sehingga tetap benar bila dipindah.
+  function alurData(){ if(!Array.isArray(state.playlists)) state.playlists = []; return state.playlists; }
+  function alurFind(id){ return alurData().find(function(a){ return a.id===id; }); }
+  function alurOf(sid){ return alurData().filter(function(a){ return a.items.some(function(i){ return i.sid===sid; }); }); }
+  function subLookup(sid){
+    for(var i=0;i<state.panels.length;i++){
+      var p = state.panels[i], sb = (p.subpanels||[]).find(function(x){ return x.id===sid; });
+      if(sb) return {p:p, s:sb, m:menuById(p.menuId)};
+    }
+    return null;
+  }
+  function alurBtn(sid){
+    if(!isGuru()) return '';
+    var n = alurOf(sid).length;
+    return '<button class="rel-btn alurb" data-alursub="'+sid+'" title="Tambahkan sub-panel ini ke sebuah alur (playlist)">Alur'+(n?' ('+n+')':'')+'</button>';
+  }
+  function wireAlur(root, after){
+    root.querySelectorAll('[data-alursub]').forEach(function(b){ b.addEventListener('click', function(e){ e.stopPropagation(); openAlurPick(b.getAttribute('data-alursub'), after); }); });
+    var gb = root.querySelector('#gsearch-alur'); if(gb) gb.addEventListener('click', function(){ openAlurManager(); });
+  }
+  function alurGoto(L){
+    view = 'panel'; try{ localStorage.setItem(VIEW_KEY, view); }catch(x){}
+    goToItem(L.p.menuId, L.p.id);
+    setTimeout(function(){ openPanelDetail(L.p.id); }, 300);
+  }
+  function openAlurPick(sid, after){
+    if(!isGuru()) return;
+    var L = subLookup(sid); if(!L) return;
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    function done(){ closeOverlay(ov, function(){ if(after) after(); }); }
+    ov.addEventListener('click', function(e){ if(e.target===ov) done(); });
+    function draw(){
+      var list = alurData();
+      ov.innerHTML = '<div class="modal"><h4 class="hud-font">Tambah ke alur</h4><div class="sub">Sub-panel \u201c'+esc(L.s.title)+'\u201d ('+esc((L.m?L.m.name:'-')+' \u203a '+L.p.title)+'). Alur adalah urutan sub-panel untuk menelusuri sebuah topik secara runut.</div>'+
+        (list.length ? '<div class="alur-pick">'+list.map(function(a){
+          return '<label class="alur-pk"><input type="checkbox" data-alurck="'+a.id+'"'+(a.items.some(function(i){ return i.sid===sid; })?' checked':'')+'><span>'+esc(a.name)+'</span><em>'+a.items.length+' langkah</em></label>';
+        }).join('')+'</div>' : '<div class="hist-empty">Belum ada alur. Buat yang pertama di bawah.</div>')+
+        '<div class="alur-new"><input data-alurnew type="text" maxlength="80" placeholder="Nama alur baru, mis. Riset: Sejarah VOC"><button class="btn" data-alurmk>+ Buat dan tambahkan</button></div>'+
+        '<div class="modal-actions"><button class="btn" data-alurmgr>Kelola alur</button><button class="btn btn-primary" data-close>Selesai</button></div></div>';
+      ov.querySelector('[data-close]').onclick = done;
+      ov.querySelector('[data-alurmgr]').onclick = function(){ closeOverlay(ov, function(){ if(after) after(); openAlurManager(); }); };
+      ov.querySelectorAll('[data-alurck]').forEach(function(c){ c.onchange = function(){
+        var a = alurFind(c.getAttribute('data-alurck')); if(!a) return;
+        if(c.checked) a.items.push({id:uid(), sid:sid}); else a.items = a.items.filter(function(i){ return i.sid!==sid; });
+        save(); draw();
+      }; });
+      var inp = ov.querySelector('[data-alurnew]');
+      function mk(){ var n = inp.value.trim(); if(!n) return; alurData().push({id:uid(), name:n.slice(0, 80), items:[{id:uid(), sid:sid}], createdAt:Date.now()}); save(); draw(); }
+      ov.querySelector('[data-alurmk]').onclick = mk;
+      inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); mk(); } });
+    }
+    draw();
+  }
+  function openAlurManager(selId){
+    if(!isGuru()) return;
+    var cur = selId || (alurData()[0] && alurData()[0].id) || null, addOpen = false;
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    function draw(){
+      var list = alurData(), a = alurFind(cur);
+      if(!a && list.length){ cur = list[0].id; a = list[0]; }
+      var left = '<div class="alur-left">'+list.map(function(x){ return '<button class="alur-li'+(x.id===cur?' on':'')+'" data-alursel="'+x.id+'"><span>'+esc(x.name)+'</span><em>'+x.items.length+'</em></button>'; }).join('')+
+        '<div class="alur-new" style="flex-direction:column"><input data-alurnew type="text" maxlength="80" placeholder="Nama alur baru"><button class="btn" data-alurmk>+ Alur baru</button></div></div>';
+      var right;
+      if(!a) right = '<div class="hist-empty">Belum ada alur. Buat alur pertama di sebelah kiri, atau tekan tombol Alur pada sebuah sub-panel.</div>';
+      else {
+        var inAlur = {}; a.items.forEach(function(i){ inAlur[i.sid] = 1; });
+        var cands = [];
+        state.panels.forEach(function(p){ (p.subpanels||[]).forEach(function(sb){ if(!inAlur[sb.id]){ var m = menuById(p.menuId); cands.push({sid:sb.id, t:sb.title, w:(m?m.name:'-')+' \u203a '+p.title}); } }); });
+        right = '<div class="alur-h"><input class="alur-name" data-alurname value="'+esc(a.name)+'" maxlength="80"><div class="alur-acts"><button class="btn btn-primary" data-alurplay'+(a.items.length?'':' disabled')+'>\u25b6 Mulai telusuri</button><button class="btn" data-alurdel>Hapus alur</button></div></div>'+
+          '<textarea class="alur-desc" data-alurdesc rows="2" placeholder="Tujuan atau pertanyaan riset alur ini (opsional)">'+esc(a.desc||'')+'</textarea>'+
+          (a.items.length ? a.items.map(function(it, i){
+            var L = subLookup(it.sid);
+            return '<div class="alur-st'+(L?'':' gone')+'"><span class="alur-n">'+(i+1)+'</span><div class="alur-sm"><div class="alur-stt">'+(L?esc(L.s.title):'Sub-panel sudah dihapus')+'</div><div class="alur-loc">'+(L?esc((L.m?L.m.name:'-')+' \u203a '+L.p.title):'\u2014')+'</div>'+
+              '<input class="alur-note" data-alurnote="'+i+'" value="'+esc(it.note||'')+'" placeholder="Catatan langkah: mengapa penting, kaitannya dengan langkah sebelumnya"></div>'+
+              '<div class="alur-sa">'+(L?'<button class="btn" data-alurgo="'+i+'" title="Buka di panel">Buka</button>':'')+'<button class="icon-btn" data-alurup="'+i+'" title="Naik">\u25b2</button><button class="icon-btn" data-alurdn="'+i+'" title="Turun">\u25bc</button><button class="icon-btn" data-alurrm="'+i+'" title="Keluarkan dari alur">\u00d7</button></div></div>';
+          }).join('') : '<div class="hist-empty">Alur ini masih kosong. Tambahkan sub-panel di bawah.</div>')+
+          '<details class="alur-add"'+(addOpen?' open':'')+'><summary>+ Tambah sub-panel ke alur</summary><input data-alursrch type="search" placeholder="Cari sub-panel..." style="margin-top:8px;width:100%;box-sizing:border-box"><div class="alur-cands">'+
+          (cands.length ? cands.map(function(c){ return '<button class="alur-cd" data-aluradd="'+c.sid+'">'+esc(c.t)+'<small>'+esc(c.w)+'</small></button>'; }).join('') : '<div class="hist-empty">Semua sub-panel sudah ada di alur ini.</div>')+'</div></details>';
+      }
+      ov.innerHTML = '<div class="modal alur-mgr"><h4 class="hud-font">Alur</h4><div class="sub">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Alur hanya terlihat oleh guru.</div><div class="alur-cols">'+left+'<div class="alur-right">'+right+'</div></div>'+
+        '<div class="modal-actions"><button class="btn" data-close>Tutup</button></div></div>';
+      ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
+      ov.querySelectorAll('[data-alursel]').forEach(function(b){ b.onclick = function(){ cur = b.getAttribute('data-alursel'); addOpen = false; draw(); }; });
+      var inp = ov.querySelector('[data-alurnew]');
+      function mk(){ var n = inp.value.trim(); if(!n) return; var na = {id:uid(), name:n.slice(0, 80), items:[], createdAt:Date.now()}; alurData().push(na); cur = na.id; save(); draw(); }
+      ov.querySelector('[data-alurmk]').onclick = mk;
+      inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); mk(); } });
+      if(!a) return;
+      ov.querySelector('[data-alurname]').onchange = function(e){ var v = e.target.value.trim(); if(v){ a.name = v.slice(0, 80); save(); draw(); } else e.target.value = a.name; };
+      ov.querySelector('[data-alurdesc]').onchange = function(e){ var v = e.target.value.trim(); if(v) a.desc = v; else delete a.desc; save(); };
+      ov.querySelectorAll('[data-alurnote]').forEach(function(n){ n.onchange = function(){ var it = a.items[+n.getAttribute('data-alurnote')], v = n.value.trim(); if(v) it.note = v; else delete it.note; save(); }; });
+      ov.querySelectorAll('[data-alurup]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurup'); if(i>0){ var t = a.items[i]; a.items[i] = a.items[i-1]; a.items[i-1] = t; save(); draw(); } }; });
+      ov.querySelectorAll('[data-alurdn]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurdn'); if(i<a.items.length-1){ var t = a.items[i]; a.items[i] = a.items[i+1]; a.items[i+1] = t; save(); draw(); } }; });
+      ov.querySelectorAll('[data-alurrm]').forEach(function(b){ b.onclick = function(){ a.items.splice(+b.getAttribute('data-alurrm'), 1); save(); draw(); }; });
+      ov.querySelectorAll('[data-alurgo]').forEach(function(b){ b.onclick = function(){ var L = subLookup(a.items[+b.getAttribute('data-alurgo')].sid); if(L) closeOverlay(ov, function(){ alurGoto(L); }); }; });
+      ov.querySelectorAll('[data-aluradd]').forEach(function(b){ b.onclick = function(){ a.items.push({id:uid(), sid:b.getAttribute('data-aluradd')}); addOpen = true; save(); draw(); }; });
+      var det = ov.querySelector('.alur-add'); if(det) det.addEventListener('toggle', function(){ addOpen = det.open; });
+      var sr = ov.querySelector('[data-alursrch]');
+      if(sr) sr.addEventListener('input', function(){
+        var words = sr.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        ov.querySelectorAll('[data-aluradd]').forEach(function(b){ var t = b.textContent.toLowerCase(); b.style.display = words.every(function(w){ return t.indexOf(w)!==-1; }) ? '' : 'none'; });
+      });
+      ov.querySelector('[data-alurplay]').onclick = function(){ if(a.items.length) openAlurPlayer(a.id, 0); };
+      ov.querySelector('[data-alurdel]').onclick = function(){
+        if(!confirm('Hapus alur "'+a.name+'"? Sub-panelnya tidak ikut terhapus.')) return;
+        state.playlists = alurData().filter(function(x){ return x.id!==a.id; }); cur = null; save(); draw();
+      };
+    }
+    draw();
+  }
+  function openAlurPlayer(aid, start){
+    var a = alurFind(aid); if(!a || !a.items.length) return;
+    var idx = Math.min(Math.max(start||0, 0), a.items.length-1);
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; ov.tabIndex = -1; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    function go(n){ if(n>=0 && n<a.items.length){ idx = n; draw(); } }
+    ov.addEventListener('keydown', function(e){ if(e.key==='ArrowRight'){ e.preventDefault(); go(idx+1); } else if(e.key==='ArrowLeft'){ e.preventDefault(); go(idx-1); } });
+    function draw(){
+      var items = a.items, it = items[idx], L = subLookup(it.sid), img = L ? safeHref(L.s.image) : '';
+      var nav = items.map(function(x, i){ var l = subLookup(x.sid); return '<button class="alur-nv'+(i===idx?' on':'')+'" data-alurj="'+i+'"><span class="alur-n">'+(i+1)+'</span><span>'+esc(l?l.s.title:'(sub-panel dihapus)')+'</span></button>'; }).join('');
+      var main = !L ? '<div class="hist-empty">Sub-panel pada langkah ini sudah dihapus.</div>' :
+        '<div class="alur-kick">'+esc((L.m?L.m.name:'-')+' \u203a '+L.p.title)+'</div><h4 class="hud-font" style="margin:4px 0 8px">'+esc(L.s.title)+'</h4>'+
+        parasHtml(L.s.subtitle, 'ann-body')+(img?'<img class="ann-img" src="'+esc(img)+'" alt="" loading="lazy" onerror="this.style.display=\'none\'">':'')+tagsHtml(L.s)+subLinkHtml(L.s)+
+        (it.note?'<div class="alur-notebox"><b>Catatan alur</b>'+esc(it.note)+'</div>':'');
+      ov.innerHTML = '<div class="modal alur-player"><h4 class="hud-font">'+esc(a.name)+'</h4>'+(a.desc?'<div class="sub">'+esc(a.desc)+'</div>':'')+
+        '<div class="alur-bar"><i style="width:'+Math.round((idx+1)/items.length*100)+'%"></i></div>'+
+        '<div class="alur-grid"><div class="alur-navl">'+nav+'</div><div class="alur-main">'+main+'</div></div>'+
+        '<div class="alur-foot"><span class="alur-cnt">Langkah '+(idx+1)+' dari '+items.length+' \u00b7 tombol \u2190 \u2192 untuk berpindah</span>'+
+        (L?'<button class="btn" data-alurop>Buka di panel</button>':'')+'<button class="btn" data-alurpv'+(idx===0?' disabled':'')+'>\u2039 Sebelumnya</button><button class="btn btn-primary" data-alurnx'+(idx===items.length-1?' disabled':'')+'>Berikutnya \u203a</button><button class="btn" data-close>Tutup</button></div></div>';
+      ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
+      ov.querySelector('[data-alurpv]').onclick = function(){ go(idx-1); };
+      ov.querySelector('[data-alurnx]').onclick = function(){ go(idx+1); };
+      ov.querySelectorAll('[data-alurj]').forEach(function(b){ b.onclick = function(){ go(+b.getAttribute('data-alurj')); }; });
+      var op = ov.querySelector('[data-alurop]'); if(op) op.onclick = function(){ closeOverlay(ov, function(){ alurGoto(L); }); };
+      var im = ov.querySelector('.ann-img'); if(im) im.addEventListener('click', function(){ openImageLightbox(im.getAttribute('src')); });
+      wirePops(ov); wireTags(ov);
+      ov.focus();
+    }
+    draw();
+  }
+
   // ---- Drag & drop wiring (native HTML5 DnD) ----
   function wireDragAndDrop(app){
     var draggedPanelId = null;
@@ -2562,7 +2761,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       return '<div class="sub-card'+(g&&sAcc==='teacher'?' teacher-only':'')+(g&&sAcc==='staff'?' staff-only':'')+'">'+
         '<div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+
         subParasHtml(s.subtitle)+tagsHtml(s)+
-        relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+
+        relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+alurBtn(s.id)+
         (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
         subLinkHtml(s)+
       '</div>';
@@ -3062,7 +3261,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
         '<div><div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+subParasHtml(s.subtitle)+tagsHtml(s)+'</div>'+
         (g?'<div class="sub-head-right">'+visToggle('sub',s.id,sAcc,p.id)+'<button class="icon-btn" data-editsub="'+s.id+'" title="Edit sub-panel">\u270e</button><button class="icon-btn" data-delsub="'+s.id+'">\u00d7</button></div>':'')+
       '</div>'+
-      relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+
+      relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+alurBtn(s.id)+
       (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
       subLinkHtml(s)+
       (g?'<div class="sub-tile-move"><button class="move-btn mv-to" data-movesubto title="Pindahkan ke panel atau menu lain">Pindah</button><button class="move-btn" data-movesub="left\" title="Pindah ke kiri"'+(idx===0?' disabled':'')+'>\u25c0</button><button class="move-btn" data-movesub="right" title="Pindah ke kanan"'+(idx===total-1?' disabled':'')+'>\u25b6</button></div>':'')+
@@ -3105,6 +3304,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       wireRel(row);
       wireTags(row);
       wireTlSrc(row);
+      wireAlur(row, refresh);
       wirePops(row);
       row.querySelectorAll('[data-movesubto]').forEach(function(btn){
         btn.addEventListener('click', function(){ moveSubModal(panelId, btn.closest('[data-subid]').getAttribute('data-subid'), refresh); });
