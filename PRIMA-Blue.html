@@ -727,6 +727,11 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
 .alur-foot{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:12px;}
 .alur-foot .alur-cnt{flex:1;font-size:13px;color:var(--muted);}
 @media (max-width:700px){.alur-cols,.alur-grid{grid-template-columns:1fr;}.alur-navl{max-height:110px;}.alur-left{max-height:140px;}}
+
+.alur-wrap{max-width:1100px;margin:0 auto;}
+.alur-intro{font-size:13.5px;color:var(--muted);margin-bottom:10px;}
+.alur-page{border:1px solid var(--line);background:var(--panel);padding:16px;}
+.alur-page .alur-left,.alur-page .alur-right{max-height:none;}
 </style>
 </head>
 <body>
@@ -1208,8 +1213,8 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var heroTitle = activeM ? activeM.name : 'P.R.I.M.A';
     var heroSub = panels.length ? (panels.length+' panel'+(annCount?', '+annCount+' pengumuman aktif':'')) : 'Belum ada panel di menu ini';
     var gsFocus = (document.activeElement && document.activeElement.id==='global-search') ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
-    if(view==='timeline' && !isGuru()) view = 'panel';
-    var calMode = (view==='kalender'), tlMode = (view==='timeline');
+    if((view==='timeline' || view==='alur') && !isGuru()) view = 'panel';
+    var calMode = (view==='kalender'), tlMode = (view==='timeline'), alurMode = (view==='alur');
     app.innerHTML =
       '<header>'+
         '<div class="title-row">'+
@@ -1230,11 +1235,11 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
             '</div>'+
           '</div>'+
         '</div>'+
-        '<div class="view-switch"><button class="vs-btn'+(calMode||tlMode?'':' active')+'" data-view="panel" title="Tampilan menu, panel, dan sub-panel">Panel</button><button class="vs-btn'+(calMode?' active':'')+'" data-view="kalender" title="Tampilan kalender pengumuman">Kalender</button>'+(g?'<button class="vs-btn'+(tlMode?' active':'')+'" data-view="timeline" title="Garis waktu (khusus guru)">Garis waktu</button>':'')+'</div>'+
-        (calMode||tlMode?'':'<div class="menu-wrap"><div class="menu-row">'+menusHtml+(g?'<button id="add-menu-btn" data-addmenu>+ Menu</button>':'')+'</div><button class="menu-more" id="menu-more-btn" title="Lihat semua menu">\u2630 Semua menu</button></div>')+
+        '<div class="view-switch"><button class="vs-btn'+(calMode||tlMode||alurMode?'':' active')+'" data-view="panel" title="Tampilan menu, panel, dan sub-panel">Panel</button><button class="vs-btn'+(calMode?' active':'')+'" data-view="kalender" title="Tampilan kalender pengumuman">Kalender</button>'+(g?'<button class="vs-btn'+(tlMode?' active':'')+'" data-view="timeline" title="Garis waktu (khusus guru)">Garis waktu</button><button class="vs-btn'+(alurMode?' active':'')+'" data-view="alur" title="Alur: urutan sub-panel untuk menelusuri topik (khusus guru)">Alur</button>':'')+'</div>'+
+        (calMode||tlMode||alurMode?'':'<div class="menu-wrap"><div class="menu-row">'+menusHtml+(g?'<button id="add-menu-btn" data-addmenu>+ Menu</button>':'')+'</div><button class="menu-more" id="menu-more-btn" title="Lihat semua menu">\u2630 Semua menu</button></div>')+
       '</header>'+
-      '<section class="hero"><div class="hero-inner"><h2>'+esc(tlMode?'Garis waktu':calMode?'Kalender pengumuman':heroTitle)+'</h2><p>'+(tlMode?'Peta informasi, kejadian, tokoh, dan kegiatan dalam garis waktu. Hanya terlihat oleh guru.':calMode?'Pengumuman bertanggal dari semua menu':heroSub)+'</p></div></section>'+
-      '<main>'+(tlMode?timelineHtml():calMode?calendarHtml():(
+      '<section class="hero"><div class="hero-inner"><h2>'+esc(alurMode?'Alur':tlMode?'Garis waktu':calMode?'Kalender pengumuman':heroTitle)+'</h2><p>'+(alurMode?'Urutan sub-panel untuk menelusuri sebuah isu atau topik riset. Hanya terlihat oleh guru.':tlMode?'Peta informasi, kejadian, tokoh, dan kegiatan dalam garis waktu. Hanya terlihat oleh guru.':calMode?'Pengumuman bertanggal dari semua menu':heroSub)+'</p></div></section>'+
+      '<main>'+(alurMode?alurViewHtml():tlMode?timelineHtml():calMode?calendarHtml():(
         updateFeedHtml()+
         (g?'<div class="vis-legend"><span class="vis-tri"></span>Biru: murid (petugas ikut lihat)<span class="vis-tri staff"></span>Ungu: khusus petugas<span class="vis-tri teacher"></span>Oranye: hanya guru<span>· Klik segitiga untuk gonta-ganti akses. Menu/panel oranye menyembunyikan dari murid & petugas; ungu menyembunyikan dari murid saja. · Seret tab menu (atau pakai panah ◀ ▶ di menu aktif) untuk mengatur urutan.</span></div>':'')+
         (g?'<div class="panel-toolbar"><button class="add-panel-btn" data-addpanel>+ Tambah panel</button>'+layoutButtonHtml()+'</div>':'')+
@@ -1277,6 +1282,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     wirePops(app);
     updateCmpTray();
     if(tlMode) wireTimeline();
+    if(alurMode) wireAlurView();
     var lyb = app.querySelector('[data-layout]'); if(lyb) lyb.addEventListener('click', function(){ layoutModal(); });
     app.querySelectorAll('[data-delpanel]').forEach(function(el){ el.addEventListener('click', function(){ delPanel(el.getAttribute('data-delpanel')); }); });
     app.querySelectorAll('[data-addsub]').forEach(function(el){ el.addEventListener('click', function(){ addSubModal(el.getAttribute('data-addsub')); }); });
@@ -1616,7 +1622,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
   // ---- Tampilan kedua: Kalender. Pengumuman yang punya batas waktu otomatis tampil pada tanggalnya ----
   var VIEW_KEY = 'papan-panel-view';
   var view = 'panel';
-  try{ var sv = localStorage.getItem(VIEW_KEY); if(sv==='kalender' || sv==='timeline') view = sv; }catch(e){}
+  try{ var sv = localStorage.getItem(VIEW_KEY); if(sv==='kalender' || sv==='timeline' || sv==='alur') view = sv; }catch(e){}
   var calToday0 = new Date(), calY = calToday0.getFullYear(), calM = calToday0.getMonth(), calSel = null;
   var CAL_MONTHS = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   var CAL_DOW = ['Sen','Sel','Rab','Kam','Jum','Sab','Min'];
@@ -2523,14 +2529,15 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     }
     draw();
   }
-  function openAlurManager(selId){
+  var alurUi = {sel:null, open:false};
+  function alurMount(host, o){
+    o = o || {};
     if(!isGuru()) return;
-    var cur = selId || (alurData()[0] && alurData()[0].id) || null, addOpen = false;
-    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
-    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    var cur = o.cur || (alurData()[0] && alurData()[0].id) || null;
     function draw(){
       var list = alurData(), a = alurFind(cur);
       if(!a && list.length){ cur = list[0].id; a = list[0]; }
+      if(o.onSel) o.onSel(cur);
       var left = '<div class="alur-left">'+list.map(function(x){ return '<button class="alur-li'+(x.id===cur?' on':'')+'" data-alursel="'+x.id+'"><span>'+esc(x.name)+'</span><em>'+x.items.length+'</em></button>'; }).join('')+
         '<div class="alur-new" style="flex-direction:column"><input data-alurnew type="text" maxlength="80" placeholder="Nama alur baru"><button class="btn" data-alurmk>+ Alur baru</button></div></div>';
       var right;
@@ -2547,40 +2554,53 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
               '<input class="alur-note" data-alurnote="'+i+'" value="'+esc(it.note||'')+'" placeholder="Catatan langkah: mengapa penting, kaitannya dengan langkah sebelumnya"></div>'+
               '<div class="alur-sa">'+(L?'<button class="btn" data-alurgo="'+i+'" title="Buka di panel">Buka</button>':'')+'<button class="icon-btn" data-alurup="'+i+'" title="Naik">\u25b2</button><button class="icon-btn" data-alurdn="'+i+'" title="Turun">\u25bc</button><button class="icon-btn" data-alurrm="'+i+'" title="Keluarkan dari alur">\u00d7</button></div></div>';
           }).join('') : '<div class="hist-empty">Alur ini masih kosong. Tambahkan sub-panel di bawah.</div>')+
-          '<details class="alur-add"'+(addOpen?' open':'')+'><summary>+ Tambah sub-panel ke alur</summary><input data-alursrch type="search" placeholder="Cari sub-panel..." style="margin-top:8px;width:100%;box-sizing:border-box"><div class="alur-cands">'+
+          '<details class="alur-add"'+(alurUi.open?' open':'')+'><summary>+ Tambah sub-panel ke alur</summary><input data-alursrch type="search" placeholder="Cari sub-panel..." style="margin-top:8px;width:100%;box-sizing:border-box"><div class="alur-cands">'+
           (cands.length ? cands.map(function(c){ return '<button class="alur-cd" data-aluradd="'+c.sid+'">'+esc(c.t)+'<small>'+esc(c.w)+'</small></button>'; }).join('') : '<div class="hist-empty">Semua sub-panel sudah ada di alur ini.</div>')+'</div></details>';
       }
-      ov.innerHTML = '<div class="modal alur-mgr"><h4 class="hud-font">Alur</h4><div class="sub">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Alur hanya terlihat oleh guru.</div><div class="alur-cols">'+left+'<div class="alur-right">'+right+'</div></div>'+
-        '<div class="modal-actions"><button class="btn" data-close>Tutup</button></div></div>';
-      ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
-      ov.querySelectorAll('[data-alursel]').forEach(function(b){ b.onclick = function(){ cur = b.getAttribute('data-alursel'); addOpen = false; draw(); }; });
-      var inp = ov.querySelector('[data-alurnew]');
-      function mk(){ var n = inp.value.trim(); if(!n) return; var na = {id:uid(), name:n.slice(0, 80), items:[], createdAt:Date.now()}; alurData().push(na); cur = na.id; save(); draw(); }
-      ov.querySelector('[data-alurmk]').onclick = mk;
+      host.innerHTML = '<div class="alur-cols">'+left+'<div class="alur-right">'+right+'</div></div>';
+      host.querySelectorAll('[data-alursel]').forEach(function(b){ b.onclick = function(){ cur = b.getAttribute('data-alursel'); alurUi.open = false; draw(); }; });
+      var inp = host.querySelector('[data-alurnew]');
+      function mk(){ var n = inp.value.trim(); if(!n) return; var na = {id:uid(), name:n.slice(0, 80), items:[], createdAt:Date.now()}; alurData().push(na); cur = na.id; if(o.onSel) o.onSel(cur); save(); draw(); }
+      host.querySelector('[data-alurmk]').onclick = mk;
       inp.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); mk(); } });
       if(!a) return;
-      ov.querySelector('[data-alurname]').onchange = function(e){ var v = e.target.value.trim(); if(v){ a.name = v.slice(0, 80); save(); draw(); } else e.target.value = a.name; };
-      ov.querySelector('[data-alurdesc]').onchange = function(e){ var v = e.target.value.trim(); if(v) a.desc = v; else delete a.desc; save(); };
-      ov.querySelectorAll('[data-alurnote]').forEach(function(n){ n.onchange = function(){ var it = a.items[+n.getAttribute('data-alurnote')], v = n.value.trim(); if(v) it.note = v; else delete it.note; save(); }; });
-      ov.querySelectorAll('[data-alurup]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurup'); if(i>0){ var t = a.items[i]; a.items[i] = a.items[i-1]; a.items[i-1] = t; save(); draw(); } }; });
-      ov.querySelectorAll('[data-alurdn]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurdn'); if(i<a.items.length-1){ var t = a.items[i]; a.items[i] = a.items[i+1]; a.items[i+1] = t; save(); draw(); } }; });
-      ov.querySelectorAll('[data-alurrm]').forEach(function(b){ b.onclick = function(){ a.items.splice(+b.getAttribute('data-alurrm'), 1); save(); draw(); }; });
-      ov.querySelectorAll('[data-alurgo]').forEach(function(b){ b.onclick = function(){ var L = subLookup(a.items[+b.getAttribute('data-alurgo')].sid); if(L) closeOverlay(ov, function(){ alurGoto(L); }); }; });
-      ov.querySelectorAll('[data-aluradd]').forEach(function(b){ b.onclick = function(){ a.items.push({id:uid(), sid:b.getAttribute('data-aluradd')}); addOpen = true; save(); draw(); }; });
-      var det = ov.querySelector('.alur-add'); if(det) det.addEventListener('toggle', function(){ addOpen = det.open; });
-      var sr = ov.querySelector('[data-alursrch]');
+      host.querySelector('[data-alurname]').onchange = function(e){ var v = e.target.value.trim(); if(v){ a.name = v.slice(0, 80); save(); draw(); } else e.target.value = a.name; };
+      host.querySelector('[data-alurdesc]').onchange = function(e){ var v = e.target.value.trim(); if(v) a.desc = v; else delete a.desc; save(); };
+      host.querySelectorAll('[data-alurnote]').forEach(function(n){ n.onchange = function(){ var it = a.items[+n.getAttribute('data-alurnote')], v = n.value.trim(); if(v) it.note = v; else delete it.note; save(); }; });
+      host.querySelectorAll('[data-alurup]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurup'); if(i>0){ var t = a.items[i]; a.items[i] = a.items[i-1]; a.items[i-1] = t; save(); draw(); } }; });
+      host.querySelectorAll('[data-alurdn]').forEach(function(b){ b.onclick = function(){ var i = +b.getAttribute('data-alurdn'); if(i<a.items.length-1){ var t = a.items[i]; a.items[i] = a.items[i+1]; a.items[i+1] = t; save(); draw(); } }; });
+      host.querySelectorAll('[data-alurrm]').forEach(function(b){ b.onclick = function(){ a.items.splice(+b.getAttribute('data-alurrm'), 1); save(); draw(); }; });
+      host.querySelectorAll('[data-alurgo]').forEach(function(b){ b.onclick = function(){ var L = subLookup(a.items[+b.getAttribute('data-alurgo')].sid); if(L) (o.go || alurGoto)(L); }; });
+      host.querySelectorAll('[data-aluradd]').forEach(function(b){ b.onclick = function(){ a.items.push({id:uid(), sid:b.getAttribute('data-aluradd')}); alurUi.open = true; save(); draw(); }; });
+      var det = host.querySelector('.alur-add'); if(det) det.addEventListener('toggle', function(){ alurUi.open = det.open; });
+      var sr = host.querySelector('[data-alursrch]');
       if(sr) sr.addEventListener('input', function(){
         var words = sr.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        ov.querySelectorAll('[data-aluradd]').forEach(function(b){ var t = b.textContent.toLowerCase(); b.style.display = words.every(function(w){ return t.indexOf(w)!==-1; }) ? '' : 'none'; });
+        host.querySelectorAll('[data-aluradd]').forEach(function(b){ var t = b.textContent.toLowerCase(); b.style.display = words.every(function(w){ return t.indexOf(w)!==-1; }) ? '' : 'none'; });
       });
-      ov.querySelector('[data-alurplay]').onclick = function(){ if(a.items.length) openAlurPlayer(a.id, 0); };
-      ov.querySelector('[data-alurdel]').onclick = function(){
+      host.querySelector('[data-alurplay]').onclick = function(){ if(a.items.length) openAlurPlayer(a.id, 0); };
+      host.querySelector('[data-alurdel]').onclick = function(){
         if(!confirm('Hapus alur "'+a.name+'"? Sub-panelnya tidak ikut terhapus.')) return;
-        state.playlists = alurData().filter(function(x){ return x.id!==a.id; }); cur = null; save(); draw();
+        state.playlists = alurData().filter(function(x){ return x.id!==a.id; }); cur = null; if(o.onSel) o.onSel(null); save(); draw();
       };
     }
     draw();
   }
+  function openAlurManager(selId){
+    if(!isGuru()) return;
+    var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
+    ov.innerHTML = '<div class="modal alur-mgr"><h4 class="hud-font">Alur</h4><div class="sub">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Alur hanya terlihat oleh guru.</div><div data-alurhost></div><div class="modal-actions"><button class="btn" data-close>Tutup</button></div></div>';
+    ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
+    alurMount(ov.querySelector('[data-alurhost]'), {cur:selId, go:function(L){ closeOverlay(ov, function(){ alurGoto(L); }); }});
+  }
+  // Tampilan Alur (halaman penuh, khusus guru)
+  function alurViewHtml(){ return '<div class="alur-wrap"><div class="alur-intro">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Halaman ini hanya untuk guru.</div><div class="alur-page" id="alur-host"></div></div>'; }
+  function wireAlurView(){
+    var h = document.getElementById('alur-host'); if(!h || !isGuru()) return;
+    alurMount(h, {cur:alurUi.sel, onSel:function(id){ alurUi.sel = id; }});
+  }
+
   function openAlurPlayer(aid, start){
     var a = alurFind(aid); if(!a || !a.items.length) return;
     var idx = Math.min(Math.max(start||0, 0), a.items.length-1);
