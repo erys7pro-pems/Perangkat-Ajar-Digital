@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>J.A.R.V.I.S. · Buku Nilai Biologi XII · PHB 2</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030d18;--panel:#071a2b;--line:#12496b;--cy:#5ce1ff;--cy2:#2a9fc4;--am:#ffb43c;--gr:#7dffb0;--tx:#d4f1fb;--mut:#7ea9bd;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2c47 0,var(--bg) 60%) var(--bg);color:var(--tx);font:500 16px/1.45 Rajdhani,"Segoe UI",sans-serif;min-height:100vh}
+h1,h2,.num{font-family:Orbitron,"Segoe UI",sans-serif;font-weight:700;letter-spacing:.04em;margin:0}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+header{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.reactor{width:76px;height:76px;flex:none}
+.ring{transform-origin:50px 50px;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.ring{animation:none}}
+h1{font-size:clamp(20px,4vw,30px);color:var(--cy)}
+.meta{color:var(--mut);margin:4px 0 0}.meta b{color:var(--tx);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cy);padding:12px 14px}
+.stat.g{border-left-color:var(--gr)}.stat.w{border-left-color:var(--am)}
+.stat .num{font-size:26px;color:var(--cy)}.stat.g .num{color:var(--gr)}.stat.w .num{color:var(--am)}
+.stat span{color:var(--mut)}
+section{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:16px}
+h2{font-size:15px;color:var(--cy);margin-bottom:12px}
+ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+li{border-left:2px solid var(--line);padding-left:12px;max-width:80ch}
+li b{color:var(--cy);font-weight:600}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button,input{font:inherit;color:var(--tx);background:#04111d;border:1px solid var(--line);padding:7px 12px;border-radius:2px}
+button{cursor:pointer}button:hover{border-color:var(--cy)}
+button.on{background:var(--cy);color:#02202e;border-color:var(--cy);font-weight:600}
+:focus-visible{outline:2px solid #fff;outline-offset:2px}
+input{flex:1;min-width:160px}
+.chart{display:flex;overflow-x:auto;padding-top:6px}
+.col{flex:1 0 42px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0 3px}
+.bars{position:relative;height:200px;width:100%;display:flex;flex-direction:column;justify-content:flex-end}
+.bars::after{content:"";position:absolute;left:-3px;right:-3px;bottom:152px;border-top:1px dashed var(--am);opacity:.8}
+.bars i{display:block;width:100%}
+.base{background:linear-gradient(var(--cy),var(--cy2))}.base.lo{background:linear-gradient(var(--am),#b8741a)}
+.col em{font:normal 600 13px Rajdhani;margin-top:4px}
+.col small{font-size:12px;color:var(--mut)}
+.col.sel .bars{outline:1px solid #fff}
+.legend{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:10px}
+.legend b{display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--cy)}.legend .a{background:var(--am)}
+.wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:640px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #0e3550;white-space:nowrap}
+th{color:var(--cy);cursor:pointer;user-select:none;font-weight:600}
+tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
+.tag{padding:2px 8px;border:1px solid;font-size:14px}
+.tag.l{color:var(--cy);border-color:var(--cy2)}.tag.m{color:var(--mut);border-color:var(--mut)}.tag.r{color:var(--am);border-color:var(--am)}
+#detail{display:none}#detail.open{display:block;border-color:var(--cy)}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.kv div{border-left:2px solid var(--line);padding-left:10px}
+.kv span{display:block;color:var(--mut);font-size:14px}.kv b{font-size:20px;font-weight:600}
+.empty{color:var(--mut);padding:16px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.tabs button{padding:9px 16px;font-family:Orbitron,"Segoe UI",sans-serif;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg class="reactor" viewBox="0 0 100 100" aria-hidden="true">
+    <circle cx="50" cy="50" r="44" fill="none" stroke="#12496b" stroke-width="2"/>
+    <g class="ring" stroke="#5ce1ff" stroke-width="3" fill="none"><path d="M50 6a44 44 0 0 1 38 22"/><path d="M94 50a44 44 0 0 1-22 38"/><path d="M50 94a44 44 0 0 1-38-22"/><path d="M6 50a44 44 0 0 1 22-38"/></g>
+    <circle cx="50" cy="50" r="26" fill="none" stroke="#2a9fc4" stroke-width="2"/>
+    <circle cx="50" cy="50" r="14" fill="#5ce1ff" opacity=".9"/>
+  </svg>
+  <div>
+    <h1>BUKU NILAI BIOLOGI · KELAS XII</h1>
+    <p class="meta">MAN Insan Cendekia Lampung Timur · <b id="kl"></b> · Semester 1 · TP 2026-2027 · Guru: Ery Santosa, S.Pd.</p>
+    <p class="meta">Asesmen <b>PHB 2</b> · nilai minimal tuntas <b>76</b> · PHB 1 dan kuis harian menyusul</p>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs"></nav>
+<div class="stats" id="stats"></div>
+
+<section><h2>RINGKASAN PHB 2</h2><ul id="sum"></ul></section>
+
+<section>
+  <h2>PHB 2 PER MURID</h2>
+  <div class="chart" id="chart"></div>
+  <div class="legend"><span><b></b>Tuntas ≥ 76</span><span><b class="a"></b>Di bawah 76</span><span>Garis putus-putus = 76 · klik batang untuk detail</span></div>
+</section>
+
+<section id="detail" aria-live="polite"></section>
+
+<section>
+  <h2>DATA MURID</h2>
+  <div class="bar" id="filters"><span id="kb" style="display:contents"></span>
+    <button data-s="tuntas">Tuntas</button><button data-s="kurang">Remedial</button><button data-s="belum">Belum mengikuti</button>
+    <input id="q" type="search" placeholder="Cari nama murid…" aria-label="Cari nama murid">
+  </div>
+  <div class="wrap"><table>
+    <thead><tr><th data-c="n">No</th><th data-c="nama">Nama</th><th data-c="kelas">Kelas</th><th data-c="raw">PHB 2 (asli)</th><th data-c="v">Nilai rapor</th><th data-c="sel">Selisih ke 76</th><th data-c="rank">Keterangan</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <div class="empty" id="empty" hidden>Tidak ada murid yang cocok. Ubah filter atau kata pencarian.</div>
+</section>
+</main>
+
+<script>
+const MIN=76;
+// kelas, no absen, nama, PHB 2 (nilai asli ledger; 0 = belum mengikuti)
+const D=[
+["12 B",1,"Alfajar Dwi Surya",83.33],
+["12 B",2,"Alifya Fika Karimah",80.56],
+["12 B",3,"Aqela Zafhia Marlan",100],
+["12 B",4,"Aqila Mumtaza Izdihar",0],
+["12 B",6,"Atika Aurelia Irawan",100],
+["12 B",7,"Hanif Watsaqif Risant",97.22],
+["12 B",8,"Keisya Balqish Aurellia",88.89],
+["12 B",9,"Khansa Anindita Suharyo",91.67],
+["12 B",10,"Kuni Luzaima Niami",100],
+["12 B",11,"Kuni Rahma Shabira",88.89],
+["12 B",12,"Malika Noor Fatima",94.44],
+["12 B",13,"Muhammad Aidil Adha",97.22],
+["12 B",14,"Muhammad Faiz Azzahir",86.11],
+["12 B",15,"Muhammad Hamizan Ardhi",94.44],
+["12 B",16,"Muhammad Husen",91.67],
+["12 B",17,"Muhammad Nur Yusuf",83.33],
+["12 B",18,"Nadya Aqela Safwa",83.33],
+["12 B",19,"Raditya Irsyad",88.89],
+["12 B",20,"Tsamara Isyq Daifa Veresyteh",100]
+].map(([kelas,n,nama,raw],id)=>{const v=Math.round(raw);return{id,kelas,n,nama,raw,v,st:raw===0?"belum":v>=MIN?"tuntas":"kurang"}});
+const CAT={tuntas:["Tuntas","l"],kurang:["Remedial","r"],belum:["Belum mengikuti","m"]};
+const RK={tuntas:0,kurang:1,belum:2};
+const TABS={A:"12 A",B:"12 B",C:"12 C",ALL:"Semua kelas"};
+const $=id=>document.getElementById(id);
+const fmt=v=>String(Math.round(v*100)/100).replace(".",",");
+const sg=v=>v>0?"+"+fmt(v):v<0?"\u2212"+fmt(-v):"0";
+let tab="B",kelas="Semua",cat="",q="",sortC="n",asc=true,sel=null,P=[];
+const by=c=>P.filter(d=>d.st===c);
+const key=d=>sortC==="sel"?d.v-MIN:sortC==="rank"?RK[d.st]:d[sortC];
+function setTab(t){tab=t;kelas="Semua";cat="";sel=null;P=t==="ALL"?D:D.filter(d=>d.kelas===TABS[t]);
+  $("tabs").innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}" class="${k===t?"on":""}">${TABS[k]}</button>`).join("");
+  $("kl").textContent=t==="ALL"?"Semua kelas XII":"Kelas "+TABS[t];
+  const ks=[...new Set(P.map(d=>d.kelas))];
+  $("kb").innerHTML=ks.length>1?["Semua",...ks].map(k=>`<button data-k="${k}">${k}</button>`).join(""):"";
+  renderTop();render()}
+function renderTop(){
+  const T=by("tuntas"),K=by("kurang"),B=by("belum"),E=T.concat(K);
+  if(!P.length){
+    $("stats").innerHTML=`<div class="stat"><div class="num">0</div><span>Total murid</span></div>`;
+    $("sum").innerHTML=`<li>Data PHB 2 kelas ${TABS[tab]} belum dikirim.</li>`;return}
+  const avg=E.length?fmt(E.reduce((s,d)=>s+d.raw,0)/E.length):"\u2013";
+  const mx=E.length?Math.max(...E.map(d=>d.raw)):0,mn=E.length?Math.min(...E.map(d=>d.raw)):0;
+  const nm=x=>E.filter(d=>d.raw===x).map(d=>d.nama);
+  const it=[[P.length,"Total murid",""],[E.length,"Sudah mengikuti PHB 2",""],[avg,"Rata-rata (peserta)",""],[E.length?fmt(mx):"\u2013","Nilai tertinggi",""],[E.length?fmt(mn):"\u2013","Nilai terendah",""],[T.length,"Tuntas (\u2265 76)","g"],[K.length,"Remedial","w"],[B.length,"Belum mengikuti","w"]];
+  $("stats").innerHTML=it.map(i=>`<div class="stat ${i[2]}"><div class="num">${i[0]}</div><span>${i[1]}</span></div>`).join("");
+  const L=[];
+  if(E.length){
+    L.push(`<b>${E.length} murid</b> mengikuti PHB 2, rata-rata ${avg}.`);
+    L.push(`Tertinggi ${fmt(mx)}: ${nm(mx).join("; ")}. Terendah ${fmt(mn)}: ${nm(mn).join("; ")}.`);
+    L.push(`<b>${T.length} murid</b> tuntas (\u2265 ${MIN}); <b>${K.length} murid</b> remedial${K.length?": "+K.map(d=>`${d.nama} (${d.v})`).join("; "):""}.`);
+  }
+  if(B.length)L.push(`<b>${B.length} murid</b> belum mengikuti PHB 2 (nilai 0 di ledger): ${B.map(d=>d.nama).join("; ")}.`);
+  if(P.some(d=>d.nama==="Aqila Mumtaza Izdihar"))L.push("Catatan: di ledger 12 B, Aqila Mumtaza Izdihar tercantum dua kali (absen 4 dan 5, sama-sama 0), di sini dihitung satu murid.");
+  const miss=Object.keys(TABS).filter(k=>k!=="ALL"&&!D.some(d=>d.kelas===TABS[k])&&(tab==="ALL"||k===tab)).map(k=>TABS[k]);
+  if(miss.length)L.push(`Data PHB 2 kelas ${miss.join(", ")} belum dikirim.`);
+  $("sum").innerHTML=L.map(t=>`<li>${t}</li>`).join("");
+}
+function view(){
+  return P.filter(d=>(kelas==="Semua"||d.kelas===kelas)&&(!cat||d.st===cat)&&d.nama.toLowerCase().includes(q))
+    .sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*(asc?1:-1)});
+}
+function render(){
+  const r=view();
+  $("tb").innerHTML=r.map(d=>`<tr class="row ${sel===d.id?"sel":""}" data-n="${d.id}" tabindex="0"><td>${d.n}</td><td>${d.nama}</td><td>${d.kelas}</td><td>${d.raw>0?fmt(d.raw):"\u2013"}</td><td>${d.v>0?d.v:"\u2013"}</td><td>${d.v>0?sg(d.v-MIN):"\u2013"}</td><td><span class="tag ${CAT[d.st][1]}">${CAT[d.st][0]}</span></td></tr>`).join("");
+  $("empty").hidden=r.length>0||!P.length;
+  const c=r.filter(d=>d.v>0).sort((a,b)=>b.v-a.v);
+  $("chart").innerHTML=c.length?c.map(d=>`<button class="col ${sel===d.id?"sel":""}" data-n="${d.id}" title="${d.nama}" aria-label="${d.nama}, PHB 2 ${d.v}, ${CAT[d.st][0]}"><div class="bars"><i class="base ${d.v<MIN?"lo":""}" style="height:${d.v*2}px"></i></div><em>${d.v}</em><small>${d.nama.split(" ")[0]}</small></button>`).join(""):`<div class="empty">Belum ada nilai PHB 2 untuk ditampilkan.</div>`;
+  document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("on",b.dataset.k?b.dataset.k===kelas:b.dataset.s===cat));
+  detail();
+}
+function detail(){
+  const el=$("detail"),d=D.find(x=>x.id===sel);
+  if(!d){el.className="";el.innerHTML="";return}
+  const note={tuntas:`Nilai ${d.v}, tuntas.`,kurang:`Nilai ${d.v}, kurang ${MIN-d.v} poin dari batas tuntas.`,belum:"Belum mengikuti PHB 2: nilai di ledger masih 0."}[d.st];
+  el.className="open";
+  el.innerHTML=`<h2>${d.nama.toUpperCase()} \u00b7 ${d.kelas} \u00b7 PHB 2</h2><div class="kv"><div><span>PHB 2 (asli)</span><b>${d.raw>0?fmt(d.raw):"\u2013"}</b></div><div><span>Nilai rapor</span><b>${d.v>0?d.v:"\u2013"}</b></div><div><span>Selisih ke 76</span><b>${d.v>0?sg(d.v-MIN):"\u2013"}</b></div><div><span>Keterangan</span><b>${CAT[d.st][0]}</b></div></div><div>${note}</div>`;
+}
+document.addEventListener("click",e=>{
+  const tt=e.target.closest("[data-t]");if(tt)return setTab(tt.dataset.t);
+  const t=e.target.closest("[data-n]");if(t){sel=sel===+t.dataset.n?null:+t.dataset.n;return render()}
+  const f=e.target.closest("#filters button");
+  if(f){if(f.dataset.k)kelas=f.dataset.k;else cat=cat===f.dataset.s?"":f.dataset.s;render();return}
+  const hd=e.target.closest("th");
+  if(hd){const c=hd.dataset.c;asc=sortC===c?!asc:true;sortC=c;render()}
+});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.closest("tr[data-n]");if(t){sel=sel===+t.dataset.n?null:+t.dataset.n;render()}}});
+$("q").addEventListener("input",e=>{q=e.target.value.toLowerCase().trim();render()});
+setTab("B");
+</script>
+</body>
+</html>
