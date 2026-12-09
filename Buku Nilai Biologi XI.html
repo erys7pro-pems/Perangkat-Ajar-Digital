@@ -3,16 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>J.A.R.V.I.S. · Buku Nilai Biologi XI · PHB 1 &amp; 2</title>
+<title>J.A.R.V.I.S. · Buku Nilai Biologi XI</title>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Rajdhani:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#030d18;--panel:#071a2b;--line:#12496b;--cy:#5ce1ff;--cy2:#2a9fc4;--am:#ffb43c;--gr:#7dffb0;--tx:#d4f1fb;--mut:#7ea9bd;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#030d18;--panel:#071a2b;--line:#12496b;--cy:#5ce1ff;--cy2:#2a9fc4;--am:#ffb43c;--gr:#7dffb0;--tx:#d4f1fb;--mut:#7ea9bd;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#0a2c47 0,var(--bg) 60%) var(--bg);color:var(--tx);font:500 16px/1.45 Rajdhani,"Segoe UI",sans-serif;min-height:100vh}
 h1,h2,.num{font-family:Orbitron,"Segoe UI",sans-serif;font-weight:700;letter-spacing:.04em;margin:0}
-main{max-width:1100px;margin:0 auto;padding:20px 16px 40px}
+main{max-width:1240px;margin:0 auto;padding:20px 16px 40px}
 header{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .reactor{width:76px;height:76px;flex:none}
 .ring{transform-origin:50px 50px;animation:spin 14s linear infinite}
@@ -20,7 +19,10 @@ header{display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding-bottom:16
 @media(prefers-reduced-motion:reduce){.ring{animation:none}}
 h1{font-size:clamp(20px,4vw,30px);color:var(--cy)}
 .meta{color:var(--mut);margin:4px 0 0}.meta b{color:var(--tx);font-weight:600}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:18px 0}
+.nav-row{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:16px 0 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{padding:8px 14px;font-family:Orbitron,"Segoe UI",sans-serif;font-size:12.5px}
+.tabs.sub button{font-family:Rajdhani,"Segoe UI",sans-serif;font-size:15px;font-weight:600;padding:7px 13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin:18px 0}
 .stat{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--cy);padding:12px 14px}
 .stat.g{border-left-color:var(--gr)}.stat.w{border-left-color:var(--am)}
 .stat .num{font-size:26px;color:var(--cy)}.stat.g .num{color:var(--gr)}.stat.w .num{color:var(--am)}
@@ -28,7 +30,7 @@ h1{font-size:clamp(20px,4vw,30px);color:var(--cy)}
 section{background:var(--panel);border:1px solid var(--line);padding:16px;margin-bottom:16px}
 h2{font-size:15px;color:var(--cy);margin-bottom:12px}
 ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
-li{border-left:2px solid var(--line);padding-left:12px;max-width:80ch}
+li{border-left:2px solid var(--line);padding-left:12px;max-width:94ch}
 li b{color:var(--cy);font-weight:600}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 button,input{font:inherit;color:var(--tx);background:#04111d;border:1px solid var(--line);padding:7px 12px;border-radius:2px}
@@ -40,29 +42,28 @@ input{flex:1;min-width:160px}
 .col{flex:1 0 42px;display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0 3px}
 .bars{position:relative;height:200px;width:100%;display:flex;flex-direction:column;justify-content:flex-end}
 .bars::after{content:"";position:absolute;left:-3px;right:-3px;bottom:152px;border-top:1px dashed var(--am);opacity:.8}
+.bars.no-kkm::after{display:none}
 .bars i{display:block;width:100%}
-.base{background:linear-gradient(var(--cy),var(--cy2))}.base.lo{background:linear-gradient(var(--am),#b8741a)}
-.add{background:var(--gr)}
-.ghost{border:1px dashed var(--am);border-bottom:0;background:none}
+.base{background:linear-gradient(var(--cy),var(--cy2))}.base.lo{background:linear-gradient(var(--am),#b8741a)}.base.rem{background:linear-gradient(var(--gr),#2a9f65)}
 .col em{font:normal 600 13px Rajdhani;margin-top:4px}
 .col small{font-size:12px;color:var(--mut)}
 .col.sel .bars{outline:1px solid #fff}
 .legend{display:flex;gap:6px 16px;flex-wrap:wrap;color:var(--mut);font-size:14px;margin-top:10px}
-.legend b{display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--cy)}
-.legend .a{background:var(--am)}.legend .g{background:var(--gr)}.legend .d{background:none;border:1px dashed var(--am)}
+.legend b{display:inline-block;width:10px;height:10px;margin-right:5px;background:var(--cy)}.legend .a{background:var(--am)}.legend .g{background:var(--gr)}
 .wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:1040px}
+table{width:100%;border-collapse:collapse;min-width:780px}
 th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #0e3550;white-space:nowrap}
 th{color:var(--cy);cursor:pointer;user-select:none;font-weight:600}
 tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
 .tag{padding:2px 8px;border:1px solid;font-size:14px}
-.tag.l{color:var(--cy);border-color:var(--cy2)}.tag.t{color:var(--gr);border-color:var(--gr)}.tag.m{color:var(--mut);border-color:var(--mut)}.tag.r{color:var(--am);border-color:var(--am)}
+.tag.l{color:var(--cy);border-color:var(--cy2)}.tag.g{color:var(--gr);border-color:#2a9f65}.tag.m{color:var(--mut);border-color:var(--mut)}.tag.r{color:var(--am);border-color:var(--am)}
+.cap-note{font-size:13px;color:var(--mut)}
+.plus-note{font-size:13px;color:var(--gr);font-weight:600}
 #detail{display:none}#detail.open{display:block;border-color:var(--cy)}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:10px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:10px}
 .kv div{border-left:2px solid var(--line);padding-left:10px}
-.kv span{display:block;color:var(--mut);font-size:14px}.kv b{font-size:20px;font-weight:600}
+.kv span{display:block;color:var(--mut);font-size:14px}.kv b{font-size:18px;font-weight:600}
 .empty{color:var(--mut);padding:16px 0}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}.tabs button{padding:9px 16px;font-family:Orbitron,"Segoe UI",sans-serif;font-size:13px}
 </style>
 </head>
 <body>
@@ -77,21 +78,23 @@ tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
   <div>
     <h1>BUKU NILAI BIOLOGI · KELAS XI</h1>
     <p class="meta">MAN Insan Cendekia Lampung Timur · <b id="kl"></b> · Semester 1 · TP 2026-2027 · Guru: Ery Santosa, S.Pd.</p>
-    <p class="meta">Asesmen <b id="as"></b> · nilai minimal tuntas <b>76</b> · kuis harian maks. 20 (tanda * = dipotong), hanya simulasi jaring pengaman, nilai murni tidak ditambah</p>
+    <p class="meta">Asesmen <b id="al"></b> · KKM <b>76</b> · <b>Langkah 1:</b> Kuis (maks. <b>20</b> poin, tanda * = dipotong) menambal PHB 1 &amp; PHB 2 yang sudah diikuti (maks. <b>76</b>) · <b>Langkah 2:</b> Remidi PHB jika setelah kuis masih &lt; 76 (maks. <b>76</b>)</p>
   </div>
 </header>
 
-<nav class="tabs" id="tabs"></nav>
-<nav class="tabs" id="tabs2"></nav>
-<nav class="tabs" id="tabs3"></nav>
+<div class="nav-row">
+  <nav class="tabs" id="tabs" aria-label="Pilih kelompok kelas"></nav>
+  <nav class="tabs sub" id="atabs" aria-label="Pilih asesmen"></nav>
+</div>
+
 <div class="stats" id="stats"></div>
 
-<section><h2>RINGKASAN <span class="ph"></span></h2><ul id="sum"></ul></section>
+<section><h2 id="h-sum">RINGKASAN</h2><ul id="sum"></ul></section>
 
-<section>
-  <h2><span class="ph"></span> PER MURID</h2>
+<section id="sec-chart">
+  <h2 id="h-chart">GRAFIK PER MURID</h2>
   <div class="chart" id="chart"></div>
-  <div class="legend"><span><b></b>Tuntas murni ≥ 76</span><span><b class="a"></b>Nilai murni &lt; 76</span><span><b class="d"></b>Jaring pengaman kuis (simulasi, tidak menambah nilai)</span><span>Garis putus-putus = 76 · klik batang untuk detail</span></div>
+  <div class="legend" id="legend"><span><b></b>Tuntas murni ≥ 76</span><span><b class="g"></b>Tuntas via Kuis / Remidi (maks. 76)</span><span><b class="a"></b>Di bawah 76</span><span>Garis putus-putus = 76 · klik batang untuk detail</span></div>
 </section>
 
 <section id="detail" aria-live="polite"></section>
@@ -99,11 +102,11 @@ tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
 <section>
   <h2>DATA MURID</h2>
   <div class="bar" id="filters"><span id="kb" style="display:contents"></span>
-        <button data-s="tuntas">Tuntas</button><button data-s="kuis">Aman dengan kuis</button><button data-s="kurang">Remedial</button><button data-s="belum">Belum mengikuti</button>
+    <button data-s="tuntas">Tuntas</button><button data-s="kuis_helped">Terbantu Kuis</button><button data-s="kurang">Remedial</button><button data-s="belum">Belum lengkap / mengikuti</button>
     <input id="q" type="search" placeholder="Cari nama murid…" aria-label="Cari nama murid">
   </div>
   <div class="wrap"><table>
-    <thead><tr><th data-c="n">No</th><th data-c="nama">Nama</th><th data-c="kelas">Kelas</th><th data-c="p1">PHB 1</th><th data-c="p2">PHB 2</th><th data-c="kuis">Kuis harian</th><th data-c="alok">Alokasi kuis</th><th data-c="sel">Selisih ke 76</th><th data-c="rank">Keterangan</th></tr></thead>
+    <thead id="th"></thead>
     <tbody id="tb"></tbody>
   </table></div>
   <div class="empty" id="empty" hidden>Tidak ada murid yang cocok. Ubah filter atau kata pencarian.</div>
@@ -111,197 +114,460 @@ tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
 </main>
 
 <script>
-const MIN=76,CAP=20;
-// kelompok, no, nama, kelas, PHB 1, PHB 2 (0 = belum mengikuti), kuis mentah (null = belum dikirim)
-const D=[
-["AD",1,"Abdalmighty Ahmad Syaffathino","11 A",86,0,20.5],
-["AD",2,"Amara Nurkhaulani","11 A",81,79,5.5],
-["AD",3,"Ashila Shofia Nasywa","11 A",78,79,15],
-["AD",4,"Aurellia Adani","11 A",81,68,10],
-["AD",5,"Azka Faeyza Alfarid","11 A",72,84,22],
-["AD",6,"Azka Nawwafa Amani","11 A",78,89,3],
-["AD",7,"Echa Navalin Dexa","11 A",69,79,1],
-["AD",8,"Faeyza Nasywa Ashari","11 A",86,92,6],
-["AD",9,"Falih Fadhlurrohman","11 A",75,0,13.5],
-["AD",10,"Fatimatuzzahra Putri Praya","11 A",89,0,23.5],
-["AD",11,"Lailatul Fitroh","11 A",72,82,10],
-["AD",12,"Mecha Mar'Atus Soleha","11 A",86,97,13],
-["AD",13,"Muhammad Alden Arrafi","11 A",81,0,2.5],
-["AD",14,"Muhammad Fakhri Kamal","11 A",56,0,8],
-["AD",15,"Muhammad Yusuf Farras Yuliansyah","11 A",69,0,5],
-["AD",16,"Daffa Hazim Rafeyfa","11 D",50,0,7],
-["AD",17,"Fakhri Akbar Lesmana","11 D",61,76,11],
-["AD",18,"Farah Aulia Anggraini","11 D",61,82,1],
-["AD",19,"Fathir Rizky Aditya","11 D",72,0,11.5],
-["AD",20,"Ghifari Fajar Efendi","11 D",64,87,4.5],
-["AD",21,"Khansa Tsabita","11 D",86,0,2],
-["AD",22,"Mutia Ahsana Amala","11 D",69,92,6],
-["AD",23,"Syahdan Alvaro Juan","11 D",67,0,10.5],
-["AD",24,"Wahib Kaamil","11 D",58,89,15.5],
-["B",1,"Aisyah Az Zahra","11 B",58,71,4],
-["B",2,"Ajeng Triadianti","11 B",75,92,11],
-["B",3,"Alifa Dzatil Izzah","11 B",61,68,1],
-["B",4,"Anedza Wali Dipajuga","11 B",75,74,9.5],
-["B",5,"Arifah Fitri Hanifayanti Susilo","11 B",78,82,5],
-["B",6,"Assyifa Zahra Khairunnisa","11 B",78,0,18],
-["B",7,"Chalista Chalwa Mu'Nisa","11 B",78,82,2],
-["B",8,"Emira Giza Humaira","11 B",83,0,1],
-["B",9,"Hafiza Khaira Lubna","11 B",81,0,10],
-["B",10,"Javier Zhafran Habibie","11 B",58,0,1],
-["B",11,"Keysha Amirasyifa Sopwan","11 B",75,89,21],
-["B",12,"Lutfhia Al Zafiraa","11 B",89,0,15.5],
-["B",13,"Muhammad Alfian Saputra","11 B",56,63,2.5],
-["B",14,"Nadihan Bima Saktia Nugraha","11 B",53,0,3],
-["B",15,"Neda Kalia Alfaqi","11 B",72,0,22],
-["B",16,"Okseha Rojiza Walafia","11 B",72,0,3.5],
-["B",17,"Rasya Herian Candra","11 B",58,0,20],
-["B",18,"Rizkia Asly Syifadini","11 B",81,0,4],
-["B",19,"Ruby 'Aqila Badridduja","11 B",81,0,14],
-["B",20,"Sabrina Rahma Syarifa","11 B",67,84,0],
-["B",21,"Suci Wulandari","11 B",81,79,5],
-["B",22,"Syahroza Farras Shofa","11 B",81,0,21],
-["B",23,"Taqy Azzam Alghani Erlangga","11 B",72,0,7.5],
-["C",1,"Adyan Arkaan Atallah","11 C",69,74,21],
-["C",2,"Afham Ariya Wicaksana","11 C",75,89,9.5],
-["C",3,"Aline Ikhtiari Purnomo","11 C",69,82,5],
-["C",4,"Arhasan Aditya Raya Gani Putra","11 C",50,0,4.5],
-["C",5,"Azka Abimanyu Ibadurrahman","11 C",67,0,14.5],
-["C",6,"Hafidh Fakhri Arfadhia","11 C",78,89,11],
-["C",7,"Hayu Artaneisya","11 C",64,71,2.5],
-["C",8,"Ilham Falah Maulana","11 C",50,76,7.5],
-["C",9,"Jely Ananta Karena","11 C",61,53,1],
-["C",10,"Keisya Faiha Andzalna","11 C",83,87,3.5],
-["C",11,"Khansa Khairina Uzma","11 C",83,97,26.5],
-["C",12,"Labibah Mufida Hamid","11 C",75,82,5],
-["C",13,"M. Pijar Rakha Farant","11 C",75,82,12],
-["C",14,"Muhammad Athir Rizqullah Arrazy","11 C",61,82,22],
-["C",15,"Muhammad Sahril Adilla","11 C",56,71,9],
-["C",16,"Nashwa Alikha Krisanti","11 C",75,82,2.5],
-["C",17,"Nayla Syarifa Herlisto","11 C",67,87,1],
-["C",18,"Roid Nawwar Khalish","11 C",72,97,5],
-["C",19,"Tsabithah Nurul Athifah","11 C",78,0,11],
-["C",20,"Yusuf Rafif Zamzami","11 C",69,82,11],
-["C",21,"Zhafira Adelia Putri","11 C",89,0,19],
-["C",22,"Zulva Aulia","11 C",64,0,10.5]
-].map(([grp,n,nama,kelas,p1,p2,raw],id)=>{
-  const kuis=raw===null?null:Math.min(raw,CAP),q=kuis||0;
-  const g1=p1>0&&p1<MIN?MIN-p1:0,g2=p2>0&&p2<MIN?MIN-p2:0;
-  const plan=m=>{let x1=0,x2=0;
-    if(m===1){x1=Math.min(g1,q);x2=Math.min(g2,q-x1)}
-    else{const o=[[0,0]];if(g1&&g1<=q)o.push([g1,0]);if(g2&&g2<=q)o.push([0,g2]);if(g1&&g2&&g1+g2<=q)o.push([g1,g2]);
-      const c=a=>(a[0]>0)+(a[1]>0);[x1,x2]=o.reduce((b,a)=>c(a)>c(b)||(c(a)===c(b)&&a[0]+a[1]<b[0]+b[1])?a:b)}
-    const f=(v,x,g)=>v===0?"belum":v>=MIN?"tuntas":x>=g?"kuis":kuis===null?"tunggu":"kurang";
-    return{u1:x1,u2:x2,s1:f(p1,x1,g1),s2:f(p2,x2,g2)};
+const MIN=76,REM_CAP=76,KUIS_CAP=20;
+const capRem=v=>v===null||v===undefined?null:(v>REM_CAP?REM_CAP:v);
+const rnd2=v=>Math.round((v+Number.EPSILON)*100)/100;
+
+// [grp, no, nama, kelas, phb1, rem1_asli_leger, phb2, rem2_asli_leger, kuis_mentah]
+const RAW=[
+["AD", 1, "Abdalmighty Ahmad Syaffathino", "11 A", 86, 0, 0, 0, 20.5],
+["AD", 2, "Amara Nurkhaulani", "11 A", 81, 0, 79, 0, 5.5],
+["AD", 3, "Ashila Shofia Nasywa", "11 A", 78, 0, 79, 0, 15],
+["AD", 4, "Aurellia Adani", "11 A", 81, 0, 68, 0, 10],
+["AD", 5, "Azka Faeyza Alfarid", "11 A", 72, 0, 84, 0, 22],
+["AD", 6, "Azka Nawwafa Amani", "11 A", 78, 0, 89, 0, 3],
+["AD", 7, "Echa Navalin Dexa", "11 A", 69, 0, 79, 0, 1],
+["AD", 8, "Faeyza Nasywa Ashari", "11 A", 86, 0, 92, 0, 6],
+["AD", 9, "Falih Fadhlurrohman", "11 A", 75, 0, 0, 0, 13.5],
+["AD", 10, "Fatimatuzzahra Putri Praya", "11 A", 89, 0, 0, 0, 23.5],
+["AD", 11, "Lailatul Fitroh", "11 A", 72, 0, 82, 0, 10],
+["AD", 12, "Mecha Mar'Atus Soleha", "11 A", 86, 0, 97, 0, 13],
+["AD", 13, "Muhammad Alden Arrafi", "11 A", 81, 0, 0, 0, 2.5],
+["AD", 14, "Muhammad Fakhri Kamal", "11 A", 56, 0, 0, 0, 8],
+["AD", 15, "Muhammad Yusuf Farras Yuliansyah", "11 A", 69, 0, 0, 0, 5],
+["AD", 16, "Daffa Hazim Rafeyfa", "11 D", 50, 0, 0, 0, 7],
+["AD", 17, "Fakhri Akbar Lesmana", "11 D", 61, 0, 76, 0, 11],
+["AD", 18, "Farah Aulia Anggraini", "11 D", 61, 0, 82, 0, 1],
+["AD", 19, "Fathir Rizky Aditya", "11 D", 72, 0, 0, 0, 11.5],
+["AD", 20, "Ghifari Fajar Efendi", "11 D", 64, 0, 87, 0, 4.5],
+["AD", 21, "Khansa Tsabita", "11 D", 86, 0, 0, 0, 2],
+["AD", 22, "Mutia Ahsana Amala", "11 D", 69, 0, 92, 0, 6],
+["AD", 23, "Syahdan Alvaro Juan", "11 D", 67, 0, 0, 0, 10.5],
+["AD", 24, "Wahib Kaamil", "11 D", 58, 0, 89, 0, 15.5],
+["B", 1, "Aisyah Az Zahra", "11 B", 58, 0, 71, 0, 4],
+["B", 2, "Ajeng Triadianti", "11 B", 75, 0, 92, 0, 11],
+["B", 3, "Alifa Dzatil Izzah", "11 B", 61, 0, 68, 0, 1],
+["B", 4, "Anedza Wali Dipajuga", "11 B", 75, 0, 74, 0, 9.5],
+["B", 5, "Arifah Fitri Hanifayanti Susilo", "11 B", 78, 0, 82, 0, 5],
+["B", 6, "Assyifa Zahra Khairunnisa", "11 B", 78, 0, 0, 0, 18],
+["B", 7, "Chalista Chalwa Mu'Nisa", "11 B", 78, 0, 82, 0, 2],
+["B", 8, "Emira Giza Humaira", "11 B", 83, 0, 0, 0, 1],
+["B", 9, "Hafiza Khaira Lubna", "11 B", 81, 0, 0, 0, 10],
+["B", 10, "Javier Zhafran Habibie", "11 B", 58, 0, 0, 0, 1],
+["B", 11, "Keysha Amirasyifa Sopwan", "11 B", 75, 0, 89, 0, 21],
+["B", 12, "Lutfhia Al Zafiraa", "11 B", 89, 0, 0, 0, 15.5],
+["B", 13, "Muhammad Alfian Saputra", "11 B", 56, 0, 63, 0, 2.5],
+["B", 14, "Nadihan Bima Saktia Nugraha", "11 B", 53, 0, 0, 0, 3],
+["B", 15, "Neda Kalia Alfaqi", "11 B", 72, 0, 0, 0, 22],
+["B", 16, "Okseha Rojiza Walafia", "11 B", 72, 0, 0, 0, 3.5],
+["B", 17, "Rasya Herian Candra", "11 B", 58, 0, 0, 0, 20],
+["B", 18, "Rizkia Asly Syifadini", "11 B", 81, 0, 0, 0, 4],
+["B", 19, "Ruby 'Aqila Badridduja", "11 B", 81, 0, 0, 0, 14],
+["B", 20, "Sabrina Rahma Syarifa", "11 B", 67, 0, 84, 0, 0],
+["B", 21, "Suci Wulandari", "11 B", 81, 0, 79, 0, 5],
+["B", 22, "Syahroza Farras Shofa", "11 B", 81, 0, 0, 0, 21],
+["B", 23, "Taqy Azzam Alghani Erlangga", "11 B", 72, 0, 0, 0, 7.5],
+["C", 1, "Adyan Arkaan Atallah", "11 C", 69, 0, 74, 0, 21],
+["C", 2, "Afham Ariya Wicaksana", "11 C", 75, 0, 89, 0, 9.5],
+["C", 3, "Aline Ikhtiari Purnomo", "11 C", 69, 0, 82, 0, 5],
+["C", 4, "Arhasan Aditya Raya Gani Putra", "11 C", 50, 0, 0, 0, 4.5],
+["C", 5, "Azka Abimanyu Ibadurrahman", "11 C", 67, 0, 0, 0, 14.5],
+["C", 6, "Hafidh Fakhri Arfadhia", "11 C", 78, 0, 89, 0, 11],
+["C", 7, "Hayu Artaneisya", "11 C", 64, 0, 71, 0, 2.5],
+["C", 8, "Ilham Falah Maulana", "11 C", 50, 0, 76, 0, 7.5],
+["C", 9, "Jely Ananta Karena", "11 C", 61, 0, 53, 0, 1],
+["C", 10, "Keisya Faiha Andzalna", "11 C", 83, 0, 87, 0, 3.5],
+["C", 11, "Khansa Khairina Uzma", "11 C", 83, 0, 97, 0, 26.5],
+["C", 12, "Labibah Mufida Hamid", "11 C", 75, 0, 82, 0, 5],
+["C", 13, "M. Pijar Rakha Farant", "11 C", 75, 0, 82, 0, 12],
+["C", 14, "Muhammad Athir Rizqullah Arrazy", "11 C", 61, 0, 82, 0, 22],
+["C", 15, "Muhammad Sahril Adilla", "11 C", 56, 0, 71, 0, 9],
+["C", 16, "Nashwa Alikha Krisanti", "11 C", 75, 0, 82, 0, 2.5],
+["C", 17, "Nayla Syarifa Herlisto", "11 C", 67, 0, 87, 0, 1],
+["C", 18, "Roid Nawwar Khalish", "11 C", 72, 0, 97, 0, 5],
+["C", 19, "Tsabithah Nurul Athifah", "11 C", 78, 0, 0, 0, 11],
+["C", 20, "Yusuf Rafif Zamzami", "11 C", 69, 0, 82, 0, 11],
+["C", 21, "Zhafira Adelia Putri", "11 C", 89, 0, 0, 0, 19],
+["C", 22, "Zulva Aulia", "11 C", 64, 0, 0, 0, 10.5]
+];
+
+const D=RAW.map(([grp,n,nama,kelas,phb1,rem1Raw,phb2,rem2Raw,kuisRaw],id)=>{
+  const rem1=capRem(rem1Raw);
+  const rem2=capRem(rem2Raw);
+  const kuis=kuisRaw===null||kuisRaw===undefined?0:rnd2(Math.min(kuisRaw,KUIS_CAP));
+  const kuisCapped=(kuisRaw!==null&&kuisRaw>KUIS_CAP);
+
+  // LANGKAH 1: Simulasikan Kuis (maks. 20 poin) lebih dulu sebagai jaring pengaman PHB 1 lalu PHB 2 yang SUDAH diikuti (> 0), masing-masing maks. 76
+  let kuisUsed1=0,kuisUsed2=0,sisa=kuis;
+  let p1AfterKuis=phb1;
+  if(phb1!==null&&phb1>0&&phb1<REM_CAP&&sisa>0){
+    kuisUsed1=rnd2(Math.min(sisa,REM_CAP-phb1));
+    p1AfterKuis=rnd2(phb1+kuisUsed1);
+    sisa=rnd2(Math.max(0,sisa-kuisUsed1));
+  }
+  let p2AfterKuis=phb2;
+  if(phb2!==null&&phb2>0&&phb2<REM_CAP&&sisa>0){
+    kuisUsed2=rnd2(Math.min(sisa,REM_CAP-phb2));
+    p2AfterKuis=rnd2(phb2+kuisUsed2);
+    sisa=rnd2(Math.max(0,sisa-kuisUsed2));
+  }
+  const kuisUsed=rnd2(kuisUsed1+kuisUsed2);
+  const kuisSisa=sisa;
+
+  // LANGKAH 2: Remidi menjadi langkah kedua hanya jika PHB sudah diikuti (> 0) dan setelah simulasi kuis masih < 76
+  const rem1Needed=(p1AfterKuis!==null&&p1AfterKuis>0&&p1AfterKuis<REM_CAP);
+  const rem1Applied=(rem1Needed&&rem1>0&&rem1>p1AfterKuis);
+  const p1Eff=p1AfterKuis===null?null:(rem1Applied?rem1:p1AfterKuis);
+
+  const rem2Needed=(p2AfterKuis!==null&&p2AfterKuis>0&&p2AfterKuis<REM_CAP);
+  const rem2Applied=(rem2Needed&&rem2>0&&rem2>p2AfterKuis);
+  const p2Eff=p2AfterKuis===null?null:(rem2Applied?rem2:p2AfterKuis);
+
+  // Rata-rata Nilai Harian Akhir (PHB 1 & PHB 2)
+  const harianItems=[p1Eff,p2Eff].filter(x=>x!==null);
+  const nhRaw=harianItems.length?rnd2(harianItems.reduce((a,b)=>a+b,0)/harianItems.length):null;
+  const nh=nhRaw!==null?Math.round(nhRaw):0;
+  const hasMissingExam=(phb1===0||phb2===0);
+  const helpedByKuis=(kuisUsed>0);
+  const helpedByRem=(rem1Applied||rem2Applied);
+
+  return{
+    id,grp,kelas,n,nama,
+    phb1,kuisUsed1,p1AfterKuis,rem1,rem1Raw,rem1Needed,rem1Applied,p1Eff,
+    phb2,kuisUsed2,p2AfterKuis,rem2,rem2Raw,rem2Needed,rem2Applied,p2Eff,
+    kuisRaw:kuisRaw||0,kuis,kuisCapped,kuisUsed,kuisSisa,nhRaw,nh,
+    hasMissingExam,helpedByKuis,helpedByRem
   };
-  return{id,grp,n,nama,kelas,p1,p2,raw,kuis,res:{1:plan(1),2:plan(2)}};
 });
-const CAT={tuntas:["Tuntas","l"],kuis:["Aman dengan kuis","t"],kurang:["Remedial","r"],belum:["Belum mengikuti","m"],tunggu:["Menunggu data kuis","m"]};
-const RK={tuntas:0,kuis:1,kurang:2,belum:3,tunggu:4};
-const SK=["","Skenario 1 \u00b7 PHB 1 dulu","Skenario 2 \u00b7 alokasi optimal"];
+
+const CAT={
+  tuntas:["Tuntas","l"],
+  kuis_tuntas:["Tuntas (Kuis)","g"],
+  remidi:["Tuntas (Remidi)","g"],
+  kurang:["Remedial","r"],
+  belum:["Belum mengikuti","m"],
+  incomplete:["Belum lengkap","m"],
+  pending:["Menyusul (LMS)","m"],
+  kuis_safe:["Aman ≥ 76 (Utuh)","l"],
+  kuis_boost:["Tuntas via Kuis","g"],
+  kuis_part:["Kuis + Lanjut Remidi","r"],
+  kuis_inc:["Utuh (PHB Blm Diikuti)","m"],
+  kuis_zero:["Belum Ada Poin Kuis","m"]
+};
+const RK={tuntas:0,kuis_safe:0,kuis_tuntas:1,kuis_boost:1,remidi:2,kurang:3,kuis_part:3,incomplete:4,kuis_inc:4,belum:5,kuis_zero:5,pending:6};
+const TABS={AD:["Gabungan 11 A + 11 D","Kelas gabungan 11 A + 11 D (mapel pilihan)"],B:["11 B","Kelas 11 B"],C:["11 C","Kelas 11 C"],ALL:["Semua kelas","Semua kelas XI (11 A, 11 D, 11 B, 11 C)"]};
+const ATABS={REKAP:"Rekap Harian (PHB 1 & 2)",KUIS:"Kuis (Langkah 1)",PHB1:"PHB 1 (Kuis → Remidi)",PHB2:"PHB 2 (Kuis → Remidi)"};
 const $=id=>document.getElementById(id);
-const fmt=v=>String(Math.round(v*10)/10).replace(".",",");
-const sg=v=>v>0?"+"+fmt(v):v<0?"\u2212"+fmt(-v):"0";
-let kelas="Semua",cat="",q="",sortC="n",asc=true,sel=null,tab="AD",A=2,M=1,P=[];
-const TABS={AD:["Gabungan 11 A + 11 D","Kelas gabungan 11 A + 11 D (mapel pilihan)","kelas gabungan 11 A + 11 D"],B:["11 B","Kelas 11 B","kelas 11 B"],C:["11 C","Kelas 11 C","kelas 11 C"],ALL:["Semua kelas","Semua kelas XI (A + D, B, C)","semua kelas"]};
-const by=c=>P.filter(d=>d.st===c);
-const key=d=>sortC==="p2"?(d.p2===null?-2:d.p2):sortC==="sel"?(d.v>0?d.v-MIN:-99):sortC==="kuis"?(d.kuis===null?-1:d.kuis):sortC==="alok"?d.res[M].u1+d.res[M].u2:d[sortC];
-const val=x=>x>0?fmt(x):"\u2013";
-const al=d=>{const r=d.res[M];return r.u1||r.u2?[r.u1?"PHB 1: "+fmt(r.u1):"",r.u2?"PHB 2: "+fmt(r.u2):""].filter(Boolean).join(" · "):"–"};
-const kv=d=>d.kuis===null?"\u2013":fmt(d.kuis)+(d.raw>CAP?"*":"");
-function cur(){D.forEach(d=>{const r=d.res[M],k=d.kuis||0;
-  if(A===1){d.v=d.p1;d.st=r.s1;d.use=r.u1;d.kq=k}else{d.v=d.p2;d.st=r.s2;d.use=r.u2;d.kq=k-r.u1}
-  d.rank=RK[d.st]})}
-function setTab(t){tab=t;kelas="Semua";cat="";sel=null;P=t==="ALL"?D:D.filter(d=>d.grp===t);refresh()}
-function refresh(){
-  cur();
-  $("tabs").innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}" class="${k===tab?"on":""}">${TABS[k][0]}</button>`).join("");
-  $("tabs2").innerHTML=[1,2].map(a=>`<button data-a="${a}" class="${a===A?"on":""}">PHB ${a}</button>`).join("");
-  $("tabs3").innerHTML=[1,2].map(m=>`<button data-m="${m}" class="${m===M?"on":""}">${SK[m]}</button>`).join("");
-  document.querySelectorAll(".ph").forEach(e=>e.textContent="PHB "+A);
-  $("as").textContent="PHB "+A;
-  $("kl").textContent=TABS[tab][1];
+const fmt=v=>v===null||v===undefined?"–":String(Math.round(v*100)/100).replace(".",",");
+const sg=v=>v>0?"+"+fmt(v):v<0?"−"+fmt(-v):"0";
+const fmtKuisVal=d=>`${fmt(d.kuis)}${d.kuisCapped?`* <span class="cap-note">(mentah ${fmt(d.kuisRaw)})</span>`:""}`;
+
+let tab="ALL",asmt="REKAP",kelas="Semua",cat="",q="",sortC="n",asc=true,sel=null,P=[];
+
+function metric(d){
+  if(asmt==="KUIS"){
+    let st="kuis_safe";
+    if(d.kuis===0)st="kuis_zero";
+    else if(d.kuisUsed>0&&!d.rem1Applied&&!d.rem2Applied&&(d.phb1===0||d.p1Eff>=MIN)&&(d.phb2===0||d.p2Eff>=MIN))st="kuis_boost";
+    else if(d.kuisUsed>0)st="kuis_part";
+    else if(d.phb1===0||d.phb2===0)st="kuis_inc";
+    return{raw:d.kuis,eff:d.kuis,rem:d.kuisUsed,remRaw:d.kuisSisa,v:d.kuis,st};
+  }
+  if(asmt==="PHB1"){
+    if(d.phb1===null)return{raw:null,eff:null,rem:null,remRaw:null,v:0,st:"pending"};
+    if(d.phb1===0&&d.kuisUsed1===0&&(!d.rem1||d.rem1===0))return{raw:0,eff:0,rem:0,remRaw:0,v:0,st:"belum"};
+    const v=Math.round(d.p1Eff);
+    let st="tuntas";
+    if(d.phb1===0)st="incomplete";
+    else if(v<MIN)st="kurang";
+    else if(d.rem1Applied)st="remidi";
+    else if(d.kuisUsed1>0&&Math.round(d.phb1)<MIN)st="kuis_tuntas";
+    return{raw:d.phb1,eff:d.p1Eff,rem:d.rem1,remRaw:d.rem1Raw,v,st};
+  }
+  if(asmt==="PHB2"){
+    if(d.phb2===null)return{raw:null,eff:null,rem:null,remRaw:null,v:0,st:"pending"};
+    if(d.phb2===0&&d.kuisUsed2===0&&(!d.rem2||d.rem2===0))return{raw:0,eff:0,rem:0,remRaw:0,v:0,st:"belum"};
+    const v=Math.round(d.p2Eff);
+    let st="tuntas";
+    if(d.phb2===0)st="incomplete";
+    else if(v<MIN)st="kurang";
+    else if(d.rem2Applied)st="remidi";
+    else if(d.kuisUsed2>0&&Math.round(d.phb2)<MIN)st="kuis_tuntas";
+    return{raw:d.phb2,eff:d.p2Eff,rem:d.rem2,remRaw:d.rem2Raw,v,st};
+  }
+  // REKAP HARIAN (Rata-rata PHB 1 & PHB 2 Akhir)
+  if(d.nhRaw===null)return{raw:null,eff:null,rem:null,remRaw:null,v:0,st:"pending"};
+  if(d.hasMissingExam)return{raw:d.nhRaw,eff:d.nhRaw,rem:null,remRaw:null,v:d.nh,st:"incomplete"};
+  let st="tuntas";
+  if(d.nh<MIN)st="kurang";
+  else if(d.helpedByRem)st="remidi";
+  else if(d.helpedByKuis)st="kuis_tuntas";
+  return{raw:d.nhRaw,eff:d.nhRaw,rem:null,remRaw:null,v:d.nh,st};
+}
+
+function setTab(t){
+  tab=t;kelas="Semua";cat="";sel=null;
+  P=t==="ALL"?D:D.filter(d=>d.grp===t);
+  $("tabs").innerHTML=Object.keys(TABS).map(k=>`<button data-t="${k}" class="${k===t?"on":""}">${TABS[k][0]}</button>`).join("");
+  $("kl").textContent=TABS[t][1];
   const ks=[...new Set(P.map(d=>d.kelas))];
   $("kb").innerHTML=ks.length>1?["Semua",...ks].map(k=>`<button data-k="${k}">${k}</button>`).join(""):"";
-  renderTop();render();
+  renderAll();
 }
-function renderTop(){
-  const T=by("tuntas"),S=by("kuis"),K=by("kurang"),B=by("belum"),W=by("tunggu"),E=T.concat(S,K,W);
-  const avg=E.length?fmt(E.reduce((s,d)=>s+d.v,0)/E.length):"\u2013";
-  const hi=E.slice().sort((a,b)=>b.v-a.v)[0],lo=E.slice().sort((a,b)=>a.v-b.v)[0];
-  const items=[
-    [P.length,"Total murid ("+TABS[tab][2]+")",""],[E.length,"Sudah mengikuti PHB "+A,""],
-    [avg,"Rata-rata nilai murni (peserta)",""],[hi?hi.v:"\u2013","Nilai tertinggi",""],[lo?lo.v:"\u2013","Nilai terendah",""],
-    [T.length,"Tuntas murni (\u2265 76)","g"],[S.length,"Aman dengan kuis (simulasi)","g"],[K.length,"Remedial","w"],[B.length,"Belum mengikuti","w"],
-    [fmt(S.reduce((s,d)=>s+d.use,0)),"Poin kuis terpakai (simulasi)",""]
-  ];
-  if(W.length)items.push([W.length,"Menunggu data kuis",""]);
-  $("stats").innerHTML=items.map(i=>`<div class="stat ${i[2]}"><div class="num">${i[0]}</div><span>${i[1]}</span></div>`).join("");
-  const ks=[...new Set(P.map(d=>d.kelas))];
-  const kl=k=>{const s=P.filter(d=>d.kelas===k);const c=x=>s.filter(d=>d.st===x).length;return `<b>${k}</b>: ${c("tuntas")} tuntas murni, ${c("kuis")} aman dengan kuis, ${c("kurang")} remedial, ${c("belum")} belum mengikuti${c("tunggu")?", "+c("tunggu")+" menunggu data kuis":""}`};
-  const L=[`<b>${SK[M]}</b>: `+(M===1?"kuis (maks. 20) dialokasikan ke PHB 1 lebih dulu sebesar selisih ke 76 (seluruhnya jika tidak cukup, dan tidak kembali); sisanya baru untuk PHB 2.":"kuis diarahkan ke asesmen yang menyelamatkan paling banyak status dengan poin paling sedikit, misalnya ke PHB 2 bila selisih PHB 1 terlalu besar; jika seri, PHB 1 lebih dulu.")];
-  if(E.length){
-    L.push(`<b>${E.length} murid</b> mengikuti PHB ${A}, rata-rata nilai murni ${avg}. Tertinggi: ${hi.nama} (${hi.v}); terendah: ${lo.nama} (${lo.v}).`);
-    L.push(`<b>${T.length} murid</b> tuntas murni (\u2265 ${MIN}), tanpa kuis.`);
-    L.push(`<b>${S.length} murid</b> bernilai murni di bawah ${MIN} tetapi aman dari remedial dalam simulasi${S.length?": "+S.map(d=>`${d.nama} (${d.v}, kuis menutup ${fmt(d.use)})`).join("; "):""}. Nilai mereka tidak ditambah.`);
-    L.push(`<b>${K.length} murid</b> tetap remedial${K.length?": "+K.map(d=>`${d.nama} (${d.v}, kurang ${fmt(MIN-d.v-d.kq)} setelah kuis tersedia)`).join("; "):""}.`);
+
+function setAsmt(a){
+  asmt=a;cat="";sortC="n";asc=true;
+  renderAll();
+}
+
+function renderAll(){
+  $("atabs").innerHTML=Object.keys(ATABS).map(k=>`<button data-a="${k}" class="${k===asmt?"on":""}">${ATABS[k]}</button>`).join("");
+  $("al").textContent=ATABS[asmt];
+  $("h-sum").textContent="RINGKASAN · "+ATABS[asmt].toUpperCase();
+  $("h-chart").textContent=(asmt==="REKAP"?"RATA-RATA HARIAN (PHB 1 & PHB 2 AKHIR)":asmt==="KUIS"?"TOTAL POIN KUIS BERSIH (MAKS. 20)":ATABS[asmt].toUpperCase())+" PER MURID";
+  if(asmt==="KUIS"){
+    $("legend").innerHTML=`<span><b></b>Poin kuis utuh (PHB yang diikuti sudah ≥ 76)</span><span><b class="g"></b>Terpakai pada Langkah 1 (PHB 1 / PHB 2)</span><span><b class="a"></b>Belum ada poin kuis</span><span>Klik batang untuk detail</span>`;
+  }else{
+    $("legend").innerHTML=`<span><b></b>Tuntas murni ≥ 76</span><span><b class="g"></b>Tuntas via Kuis / Remidi (maks. 76)</span><span><b class="a"></b>Di bawah 76</span><span>Garis putus-putus = 76 · klik batang untuk detail</span>`;
   }
-  if(W.length)L.push(`<b>${W.length} murid</b> bernilai di bawah ${MIN} tetapi data kuis kelasnya belum dikirim, sehingga belum bisa disimulasikan.`);
-  if(B.length)L.push(`<b>${B.length} murid</b> belum mengikuti PHB ${A}${A===2?" (nilai 0 di ledger)":""}: ${B.map(d=>d.nama).join("; ")}.`);
-  const sk=A===1?"s1":"s2",df=P.filter(d=>d.res[1][sk]!==d.res[2][sk]);
-  L.push(df.length?`<b>Beda antar skenario</b> pada PHB ${A} (skenario 1 \u2192 2): ${df.map(d=>`${d.nama}: ${CAT[d.res[1][sk]][0]} \u2192 ${CAT[d.res[2][sk]][0]}`).join("; ")}.`:`Kedua skenario menghasilkan status yang sama pada PHB ${A}.`);
-  if(ks.length>1)L.push(ks.map(kl).join("; ")+".");
+  renderTop();
+  render();
+}
+
+function renderTop(){
+  const M=P.map(d=>({...d,m:metric(d)}));
+  const T=M.filter(x=>["tuntas","kuis_tuntas","remidi"].includes(x.m.st));
+  const KT=M.filter(x=>x.m.st==="kuis_tuntas");
+  const R=M.filter(x=>x.m.st==="remidi");
+  const K=M.filter(x=>x.m.st==="kurang");
+  const B=M.filter(x=>x.m.st==="belum"||x.m.st==="incomplete");
+  const E=T.concat(K);
+
+  if(asmt==="KUIS"){
+    const activeK=P.filter(d=>d.kuis>0);
+    const cappedK=P.filter(d=>d.kuisCapped);
+    const boosted=P.filter(d=>d.kuisUsed>0);
+    const savedFromRem=P.filter(d=>((d.phb1>0&&d.phb1<MIN&&d.p1AfterKuis>=MIN)||(d.phb2>0&&d.phb2<MIN&&d.p2AfterKuis>=MIN)));
+    const totPoin=rnd2(P.reduce((s,d)=>s+d.kuis,0));
+    const totUsed=rnd2(P.reduce((s,d)=>s+d.kuisUsed,0));
+    const totSisa=rnd2(P.reduce((s,d)=>s+d.kuisSisa,0));
+    const mxRaw=activeK.length?Math.max(...activeK.map(d=>d.kuisRaw)):0;
+    const nmMax=activeK.filter(d=>d.kuisRaw===mxRaw).map(d=>d.nama);
+    const it=[
+      [P.length,"Total murid",""],
+      [activeK.length,"Murid punya poin kuis",""],
+      [fmt(totPoin),"Total poin kuis (berlaku)",""],
+      [mxRaw>KUIS_CAP?`${KUIS_CAP}* (${fmt(mxRaw)})`:fmt(mxRaw),"Poin kuis tertinggi",""],
+      [boosted.length,"Terpakai di Langkah 1","g"],
+      [savedFromRem.length,"Lolos KKM tanpa remidi","g"],
+      [fmt(totUsed),"Total poin terpakai","g"],
+      [fmt(totSisa),"Sisa kuis tak terpakai",""]
+    ];
+    $("stats").innerHTML=it.map(i=>`<div class="stat ${i[2]}"><div class="num">${i[0]}</div><span>${i[1]}</span></div>`).join("");
+    const L=[
+      `<b>Mekanisme 2 Langkah:</b> <b>Langkah 1</b> menyimulasikan poin kuis (plafon maks. <b>${KUIS_CAP} poin</b>) hanya untuk menambal <b>PHB 1</b> lalu <b>PHB 2</b> yang <b>sudah diikuti</b> (maks. <b>76,00</b>). Jika siswa belum mengikuti PHB (nilai 0), poin kuis tidak dimasukkan dan tetap utuh disimpan. <b>Langkah 2</b> menerapkan <b>Remidi (maks. 76)</b> hanya jika nilai setelah kuis masih kurang dari 76.`,
+      `<b>Partisipasi &amp; Plafon Poin:</b> <b>${activeK.length} dari ${P.length} murid</b> memiliki poin kuis (total berlaku <b>${fmt(totPoin)} poin</b>; sisa tidak terpakai <b>${fmt(totSisa)} poin</b>). Tertinggi mentah: <b>${nmMax.join("; ")}</b> (${fmt(mxRaw)} poin${mxRaw>KUIS_CAP?`, dipotong ke ${KUIS_CAP}*`:""}).${cappedK.length?` Sebanyak <b>${cappedK.length} murid</b> melebihi plafon 20 poin dan dipotong otomatis.`:""}`
+    ];
+    if(savedFromRem.length){
+      L.push(`<b>Murid Tuntas KKM Berkat Kuis di Langkah 1 (${savedFromRem.length} murid):</b> ${savedFromRem.map(d=>{
+        const parts=[];
+        if(d.phb1>0&&d.phb1<MIN&&d.p1AfterKuis>=MIN)parts.push(`PHB 1: ${fmt(d.phb1)}+${fmt(d.kuisUsed1)}→<b>${fmt(d.p1AfterKuis)}</b>`);
+        if(d.phb2>0&&d.phb2<MIN&&d.p2AfterKuis>=MIN)parts.push(`PHB 2: ${fmt(d.phb2)}+${fmt(d.kuisUsed2)}→<b>${fmt(d.p2AfterKuis)}</b>`);
+        return`<b>${d.nama}</b> [${parts.join(", ")}; sisa kuis <b>${fmt(d.kuisSisa)}</b>]`;
+      }).join("; ")}.`);
+    }
+    const stillNeedRem=P.filter(d=>((d.phb1>0&&d.phb1<MIN&&d.p1AfterKuis<MIN)||(d.phb2>0&&d.phb2<MIN&&d.p2AfterKuis<MIN)));
+    if(stillNeedRem.length){
+      L.push(`<b>Lanjut Langkah 2 / Masih di Bawah 76 (${stillNeedRem.length} murid):</b> ${stillNeedRem.map(d=>`${d.nama} [stlh kuis: PHB 1 = ${fmt(d.p1AfterKuis)}${d.phb2>0?`, PHB 2 = ${fmt(d.p2AfterKuis)}`:""}]`).join("; ")}.`);
+    }
+    $("sum").innerHTML=L.map(t=>`<li>${t}</li>`).join("");
+    return;
+  }
+
+  const avg=E.length?fmt(E.reduce((s,d)=>s+d.m.eff,0)/E.length):"–";
+  const mx=E.length?Math.max(...E.map(d=>d.m.eff)):0,mn=E.length?Math.min(...E.map(d=>d.m.eff)):0;
+  const nm=x=>E.filter(d=>d.m.eff===x).map(d=>d.nama);
+  const subLabel=asmt==="REKAP"?"Komponen PHB 1 & 2 lengkap":"Sudah mengikuti ujian";
+
+  const it=[
+    [P.length,"Total murid",""],
+    [E.length,subLabel,""],
+    [avg,"Rata-rata (berlaku)",""],
+    [E.length?fmt(mx):"–","Nilai tertinggi",""],
+    [E.length?fmt(mn):"–","Nilai terendah",""],
+    [T.length,"Tuntas (≥ 76)","g"],
+    [K.length,"Perlu remedial","w"],
+    [B.length,asmt==="REKAP"?"Komponen belum lengkap":"Belum mengikuti","w"]
+  ];
+  $("stats").innerHTML=it.map(i=>`<div class="stat ${i[2]}"><div class="num">${i[0]}</div><span>${i[1]}</span></div>`).join("");
+
+  const L=[];
+  if(asmt==="REKAP"){
+    L.push(`<b>Alur Penilaian:</b> <b>Langkah 1</b> Kuis (maks. ${KUIS_CAP} poin) menambal PHB 1 &amp; PHB 2 yang sudah diikuti (maks. 76) → <b>Langkah 2</b> Remidi PHB (maks. 76) bila setelah kuis masih &lt; 76 → <b>Nilai Harian</b> = rata-rata PHB 1 &amp; PHB 2 akhir.`);
+    if(E.length){
+      L.push(`<b>${E.length} murid</b> memiliki komponen PHB 1 &amp; PHB 2 lengkap (rata-rata harian ${avg}; tertinggi ${fmt(mx)}: ${nm(mx).join("; ")}; terendah ${fmt(mn)}: ${nm(mn).join("; ")}).`);
+      L.push(`<b>${T.length} murid</b> tuntas (≥ ${MIN}): <b>${T.length-KT.length-R.length}</b> tuntas murni, <b>${KT.length}</b> tuntas cukup dengan bantuan kuis, dan <b>${R.length}</b> tuntas dengan bantuan remidi di Langkah 2.`);
+    }
+    if(B.length)L.push(`<b>${B.length} murid</b> belum menyelesaikan seluruh komponen PHB (PHB 2 masih 0 di leger, sehingga poin kuis untuk PHB 2 belum diterapkan): ${B.map(d=>`${d.nama} [PHB 1 akhir: ${fmt(d.p1Eff)}, sisa kuis: ${fmt(d.kuisSisa)}]`).join("; ")}.`);
+  }else if(asmt==="PHB1"||asmt==="PHB2"){
+    const isP1=asmt==="PHB1";
+    if(E.length){
+      L.push(`<b>${E.length} murid</b> sudah mengikuti ${isP1?"PHB 1":"PHB 2"}, rata-rata nilai akhir ${avg} (tertinggi ${fmt(mx)}: ${nm(mx).join("; ")}; terendah ${fmt(mn)}: ${nm(mn).join("; ")}).`);
+      if(KT.length)L.push(`<b>${KT.length} murid</b> tuntas cukup dari <b>Langkah 1 (Kuis)</b> tanpa perlu remidi: ${KT.map(d=>isP1?`${d.nama} (${fmt(d.phb1)} + ${fmt(d.kuisUsed1)} → <b>${fmt(d.p1Eff)}</b>)`:`${d.nama} (${fmt(d.phb2)} + ${fmt(d.kuisUsed2)} → <b>${fmt(d.p2Eff)}</b>)`).join("; ")}.`);
+      if(R.length)L.push(`<b>${R.length} murid</b> tuntas melalui <b>Langkah 2 (Remidi maks. ${REM_CAP})</b>: ${R.map(d=>isP1?`${d.nama} (murni ${fmt(d.phb1)} → stlh kuis ${fmt(d.p1AfterKuis)} → remidi <b>${fmt(d.p1Eff)}</b>)`:`${d.nama} (murni ${fmt(d.phb2)} → stlh kuis ${fmt(d.p2AfterKuis)} → remidi <b>${fmt(d.p2Eff)}</b>)`).join("; ")}.`);
+      if(K.length)L.push(`<b>${K.length} murid</b> masih di bawah KKM 76 setelah kuis &amp; remidi: ${K.map(d=>`${d.nama} (${d.m.v})`).join("; ")}.`);
+    }
+    if(B.length)L.push(`<b>${B.length} murid</b> belum mengikuti ${isP1?"PHB 1":"PHB 2"} (nilai murni 0; poin kuis tidak dimasukkan): ${B.map(d=>d.nama).join("; ")}.`);
+  }
   $("sum").innerHTML=L.map(t=>`<li>${t}</li>`).join("");
 }
-function view(){
-  return P.filter(d=>(kelas==="Semua"||d.kelas===kelas)&&(!cat||d.st===cat)&&d.nama.toLowerCase().includes(q))
-    .sort((a,b)=>{const x=key(a),y=key(b);return(x>y?1:x<y?-1:0)*(asc?1:-1)});
+
+function keyVal(d){
+  const m=metric(d);
+  if(sortC==="n")return d.n;
+  if(sortC==="nama")return d.nama;
+  if(sortC==="kelas")return d.kelas;
+  if(sortC==="raw")return m.raw??-1;
+  if(sortC==="rem")return m.rem??-1;
+  if(sortC==="v")return m.v;
+  if(sortC==="sel")return m.v>0?m.v-MIN:-999;
+  if(sortC==="rank")return RK[m.st];
+  if(sortC==="p1")return d.p1Eff??-1;
+  if(sortC==="p2")return d.p2Eff??-1;
+  if(sortC==="kuis")return d.kuis;
+  if(sortC==="kuis1")return d.kuisUsed1;
+  if(sortC==="kuis2")return d.kuisUsed2;
+  if(sortC==="kuisUsed")return d.kuisUsed;
+  if(sortC==="kuisSisa")return d.kuisSisa;
+  if(sortC==="afterKuis")return asmt==="PHB1"?(d.p1AfterKuis??-1):(d.p2AfterKuis??-1);
+  if(sortC==="nh")return d.nhRaw??-1;
+  return d.n;
 }
+
+function view(){
+  return P.filter(d=>{
+    const st=metric(d).st;
+    const matchCat=!cat
+      ||(cat==="tuntas"?["tuntas","kuis_tuntas","remidi","kuis_safe","kuis_boost"].includes(st)
+      :cat==="kuis_helped"?d.helpedByKuis
+      :cat==="kurang"?["kurang","kuis_part"].includes(st)
+      :cat==="belum"?["belum","incomplete","pending","kuis_inc","kuis_zero"].includes(st)
+      :st===cat);
+    return(kelas==="Semua"||d.kelas===kelas)&&matchCat&&d.nama.toLowerCase().includes(q);
+  }).sort((a,b)=>{const x=keyVal(a),y=keyVal(b);return(x>y?1:x<y?-1:0)*(asc?1:-1)});
+}
+
+function fmtRemCell(val,raw){
+  if(!val||val<=0)return"–";
+  return raw>REM_CAP?`${fmt(val)} <span class="cap-note">(leger ${fmt(raw)})</span>`:fmt(val);
+}
+
+function fmtPhbRekap(murni,kuisU,remApp,remVal,remRaw,eff){
+  if(murni===0&&eff===0)return`<span class="cap-note">0 (blm PHB)</span>`;
+  const tags=[];
+  if(kuisU>0)tags.push(`+${fmt(kuisU)} kuis`);
+  if(remApp)tags.push(`remidi${remRaw>REM_CAP?` leger ${fmt(remRaw)}`:""}`);
+  return tags.length?`${fmt(eff)} <span class="cap-note">(${tags.join(", ")})</span>`:fmt(eff);
+}
+
 function render(){
   const r=view();
-  $("tb").innerHTML=r.map(d=>`<tr class="row ${sel===d.id?"sel":""}" data-n="${d.id}" tabindex="0">
-    <td>${d.n}</td><td>${d.nama}</td><td>${d.kelas}</td><td>${val(d.p1)}</td><td>${val(d.p2)}</td><td>${kv(d)}</td><td>${al(d)}</td>
-    <td>${d.v>0?sg(d.v-MIN):"\u2013"}</td><td><span class="tag ${CAT[d.st][1]}">${CAT[d.st][0]}</span></td></tr>`).join("");
-  $("empty").hidden=r.length>0;
-  const c=r.filter(d=>d.v>0).sort((a,b)=>b.v-a.v);
-  $("chart").innerHTML=c.length?c.map(d=>`<button class="col ${sel===d.id?"sel":""}" data-n="${d.id}" title="${d.nama}" aria-label="${d.nama}, PHB ${A} ${d.v}, ${CAT[d.st][0]}">
-    <div class="bars">${d.st==="kuis"?`<i class="ghost" style="height:${d.use*2}px"></i>`:""}<i class="base ${d.v<MIN?"lo":""}" style="height:${d.v*2}px"></i></div>
-    <em>${fmt(d.v)}</em><small>${d.nama.split(" ")[0]}</small></button>`).join(""):`<div class="empty">Belum ada nilai PHB ${A} untuk ditampilkan.</div>`;
+  if(asmt==="REKAP"){
+    $("th").innerHTML=`<tr><th data-c="n">No</th><th data-c="nama">Nama</th><th data-c="kelas">Kelas</th><th data-c="p1">PHB 1 Akhir</th><th data-c="p2">PHB 2 Akhir</th><th data-c="kuisUsed">Kuis (+ / Sisa)</th><th data-c="nh">Rata-rata (asli)</th><th data-c="v">Nilai Harian</th><th data-c="sel">Selisih ke 76</th><th data-c="rank">Status</th></tr>`;
+    $("tb").innerHTML=r.map(d=>{
+      const m=metric(d);
+      const p1Txt=fmtPhbRekap(d.phb1,d.kuisUsed1,d.rem1Applied,d.rem1,d.rem1Raw,d.p1Eff);
+      const p2Txt=fmtPhbRekap(d.phb2,d.kuisUsed2,d.rem2Applied,d.rem2,d.rem2Raw,d.p2Eff);
+      const capTag=d.kuisCapped?"*":"";
+      const kuisTxt=d.kuisUsed>0
+        ?`<span class="plus-note">+${fmt(d.kuisUsed)}</span> <span class="cap-note">(sisa ${fmt(d.kuisSisa)}${capTag})</span>`
+        :(d.kuis>0?`<span class="cap-note">0 (sisa ${fmt(d.kuisSisa)}${capTag})</span>`:"0");
+      return`<tr class="row ${sel===d.id?"sel":""}" data-n="${d.id}" tabindex="0"><td>${d.n}</td><td>${d.nama}</td><td>${d.kelas}</td><td>${p1Txt}</td><td>${p2Txt}</td><td>${kuisTxt}</td><td>${fmt(m.raw)}</td><td><b>${m.v}</b></td><td>${!d.hasMissingExam&&m.v>0?sg(m.v-MIN):"–"}</td><td><span class="tag ${CAT[m.st][1]}">${CAT[m.st][0]}</span></td></tr>`;
+    }).join("");
+  }else if(asmt==="KUIS"){
+    $("th").innerHTML=`<tr><th data-c="n">No</th><th data-c="nama">Nama</th><th data-c="kelas">Kelas</th><th data-c="kuis">Kuis Berlaku (maks. 20)</th><th data-c="kuis1">+PHB 1</th><th data-c="kuis2">+PHB 2</th><th data-c="kuisUsed">Total Terpakai</th><th data-c="kuisSisa">Sisa Kuis</th><th data-c="rank">Keterangan</th></tr>`;
+    $("tb").innerHTML=r.map(d=>{
+      const m=metric(d);
+      const u1=d.phb1===0?`<span class="cap-note">– (blm PHB)</span>`:(d.kuisUsed1>0?`<span class="plus-note">+${fmt(d.kuisUsed1)}</span>`:"0");
+      const u2=d.phb2===0?`<span class="cap-note">– (blm PHB)</span>`:(d.kuisUsed2>0?`<span class="plus-note">+${fmt(d.kuisUsed2)}</span>`:"0");
+      const uTot=d.kuisUsed>0?`<span class="plus-note">+${fmt(d.kuisUsed)}</span>`:"0";
+      return`<tr class="row ${sel===d.id?"sel":""}" data-n="${d.id}" tabindex="0"><td>${d.n}</td><td>${d.nama}</td><td>${d.kelas}</td><td><b>${fmtKuisVal(d)}</b></td><td>${u1}</td><td>${u2}</td><td>${uTot}</td><td>${fmt(d.kuisSisa)}</td><td><span class="tag ${CAT[m.st][1]}">${CAT[m.st][0]}</span></td></tr>`;
+    }).join("");
+  }else if(asmt==="PHB1"||asmt==="PHB2"){
+    const isP1=asmt==="PHB1";
+    const lbl=isP1?"PHB 1":"PHB 2";
+    $("th").innerHTML=`<tr><th data-c="n">No</th><th data-c="nama">Nama</th><th data-c="kelas">Kelas</th><th data-c="raw">${lbl} Murni</th><th data-c="${isP1?"kuis1":"kuis2"}">+Kuis (L1)</th><th data-c="afterKuis">Stlh Kuis</th><th data-c="rem">Remidi L2 (maks. 76)</th><th data-c="v">Nilai Akhir</th><th data-c="sel">Selisih ke 76</th><th data-c="rank">Keterangan</th></tr>`;
+    $("tb").innerHTML=r.map(d=>{
+      const m=metric(d);
+      const murni=isP1?d.phb1:d.phb2;
+      const kU=isP1?d.kuisUsed1:d.kuisUsed2;
+      const aftK=isP1?d.p1AfterKuis:d.p2AfterKuis;
+      const rVal=isP1?d.rem1:d.rem2;
+      const rRaw=isP1?d.rem1Raw:d.rem2Raw;
+      const rNeed=isP1?d.rem1Needed:d.rem2Needed;
+      const remCell=rVal>0
+        ?(rNeed?fmtRemCell(rVal,rRaw):`<span class="cap-note">Tidak perlu (${fmtRemCell(rVal,rRaw)})</span>`)
+        :"–";
+      const kCell=murni===0?`<span class="cap-note">– (blm PHB)</span>`:(kU>0?`<span class="plus-note">+${fmt(kU)}</span>`:"0");
+      return`<tr class="row ${sel===d.id?"sel":""}" data-n="${d.id}" tabindex="0"><td>${d.n}</td><td>${d.nama}</td><td>${d.kelas}</td><td>${murni>0?fmt(murni):"0"}</td><td>${kCell}</td><td>${aftK>0?fmt(aftK):"0"}</td><td>${remCell}</td><td><b>${m.v>0?m.v:"–"}</b></td><td>${m.v>0?sg(m.v-MIN):"–"}</td><td><span class="tag ${CAT[m.st][1]}">${CAT[m.st][0]}</span></td></tr>`;
+    }).join("");
+  }
+
+  $("empty").hidden=r.length>0||!P.length;
+  const c=r.map(d=>({...d,m:metric(d)})).filter(d=>d.m.v>0).sort((a,b)=>b.m.v-a.m.v);
+  if(asmt==="KUIS"){
+    const mxK=c.length?Math.max(...c.map(d=>d.kuis)):1;
+    $("chart").innerHTML=c.length?c.map(d=>{
+      const cls=d.kuisUsed>0?"rem":"";
+      const h=Math.max(12,Math.round((d.kuis/mxK)*185));
+      return`<button class="col ${sel===d.id?"sel":""}" data-n="${d.id}" title="${d.nama}: ${fmt(d.kuis)} poin (terpakai ${fmt(d.kuisUsed)}, sisa ${fmt(d.kuisSisa)})" aria-label="${d.nama}, Kuis ${fmt(d.kuis)} poin"><div class="bars no-kkm"><i class="base ${cls}" style="height:${h}px"></i></div><em>${fmt(d.kuis)}${d.kuisCapped?"*":""}</em><small>${d.nama.split(" ")[0]}</small></button>`;
+    }).join(""):`<div class="empty">Belum ada poin kuis untuk ditampilkan pada grafik.</div>`;
+  }else{
+    $("chart").innerHTML=c.length?c.map(d=>{
+      const cls=d.m.v<MIN?"lo":["kuis_tuntas","remidi"].includes(d.m.st)?"rem":"";
+      return`<button class="col ${sel===d.id?"sel":""}" data-n="${d.id}" title="${d.nama}" aria-label="${d.nama}, ${ATABS[asmt]} ${d.m.v}, ${CAT[d.m.st][0]}"><div class="bars"><i class="base ${cls}" style="height:${d.m.v*2}px"></i></div><em>${d.m.v}</em><small>${d.nama.split(" ")[0]}</small></button>`;
+    }).join(""):`<div class="empty">Belum ada nilai ${ATABS[asmt]} untuk ditampilkan pada grafik.</div>`;
+  }
+
   document.querySelectorAll("#filters button").forEach(b=>b.classList.toggle("on",b.dataset.k?b.dataset.k===kelas:b.dataset.s===cat));
   detail();
 }
+
 function detail(){
   const el=$("detail"),d=D.find(x=>x.id===sel);
   if(!d){el.className="";el.innerHTML="";return}
-  const gap=MIN-d.v;
-  const note={
-    tuntas:`Nilai murni ${d.v}, tuntas tanpa kuis.`,
-    kuis:`Nilai murni ${d.v}, kurang ${gap} poin. Kuis tersedia ${fmt(d.kq)} dan menutup ${fmt(d.use)} poin (simulasi): aman dari remedial, nilai tetap ${d.v}.`,
-    kurang:d.kq>=gap?`Nilai murni ${d.v}, kurang ${gap} poin. Kuis sebenarnya cukup, tetapi pada skenario ini dialihkan ke asesmen lain.`:`Nilai murni ${d.v} ditambah kuis tersedia ${fmt(d.kq)} = ${fmt(d.v+d.kq)}, masih kurang ${fmt(gap-d.kq)} poin: tetap remedial.${A===2&&d.res[M].u1?" Kuis sudah dialokasikan ke PHB 1 lebih dulu ("+fmt(d.res[M].u1)+") dan tidak kembali.":""}`,
-    belum:`Belum mengikuti PHB ${A}: nilai di ledger masih 0.`,
-    tunggu:`Nilai murni ${d.v}, kurang ${gap} poin. Data kuis kelas ini belum dikirim.`
-  }[d.st];
+  const m=metric(d);
+  const p1Disp=`${fmt(d.p1Eff)} (murni ${fmt(d.phb1)}${d.kuisUsed1>0?` + ${fmt(d.kuisUsed1)} kuis → ${fmt(d.p1AfterKuis)}`:""}${d.rem1Applied?` → remidi ${d.rem1Raw>REM_CAP?`${fmt(d.rem1)} dari ${fmt(d.rem1Raw)}`:fmt(d.rem1)}`:""})`;
+  const p2Disp=d.phb2===0?`0 (Belum mengikuti PHB 2)`:`${fmt(d.p2Eff)} (murni ${fmt(d.phb2)}${d.kuisUsed2>0?` + ${fmt(d.kuisUsed2)} kuis → ${fmt(d.p2AfterKuis)}`:""}${d.rem2Applied?` → remidi ${d.rem2Raw>REM_CAP?`${fmt(d.rem2)} dari ${fmt(d.rem2Raw)}`:fmt(d.rem2)}`:""})`;
+  const kuisDisp=`${fmt(d.kuis)}${d.kuisCapped?`* (mentah ${fmt(d.kuisRaw)})`:""} poin (PHB 1: −${fmt(d.kuisUsed1)}, PHB 2: −${fmt(d.kuisUsed2)}, sisa ${fmt(d.kuisSisa)})`;
+  const unattemptedPhb=[d.phb1===0?"PHB 1":null,d.phb2===0?"PHB 2":null].filter(Boolean);
+  const unattemptedNote=unattemptedPhb.length?` Karena siswa belum mengikuti <b>${unattemptedPhb.join(" &amp; ")}</b>, poin kuis tidak dimasukkan ke komponen tersebut dan tetap utuh disimpan.`:"";
+  const stepNote=`<b>Langkah 1 (Kuis):</b> ${d.kuisUsed>0?`Terpakai <b>${fmt(d.kuisUsed)}</b> poin (PHB 1: +${fmt(d.kuisUsed1)}, PHB 2: +${fmt(d.kuisUsed2)}), sisa <b>${fmt(d.kuisSisa)}</b> poin.`:"Tidak terpakai (sisa "+fmt(d.kuisSisa)+" poin)."}`+unattemptedNote+` <b>Langkah 2 (Remidi):</b> ${d.helpedByRem?`Diterapkan karena setelah kuis masih &lt; 76 (PHB 1 akhir: <b>${fmt(d.p1Eff)}</b>, PHB 2 akhir: <b>${fmt(d.p2Eff)}</b>).`:"Tidak diperlukan / belum ada nilai remidi."} `;
+  const calcLine=`Perhitungan Rata-rata Harian: (${fmt(d.p1Eff)} + ${fmt(d.p2Eff)}) ÷ 2 = <b>${fmt(d.nhRaw)}</b> → <b>${d.nh}</b>${d.hasMissingExam?" (sementara, menunggu PHB 2)":""}.`;
   el.className="open";
-  el.innerHTML=`<h2>${d.nama.toUpperCase()} \u00b7 ${d.kelas} \u00b7 PHB ${A}</h2><div class="kv">
-    <div><span>PHB 1</span><b>${val(d.p1)}</b></div><div><span>PHB 2</span><b>${val(d.p2)}</b></div>
-    <div><span>Kuis (maks. ${CAP})</span><b>${kv(d)}</b></div><div><span>Kuis tersedia (PHB ${A})</span><b>${fmt(d.kq)}</b></div>
-    <div><span>Kuis terpakai (simulasi)</span><b>${d.use?fmt(d.use):"\u2013"}</b></div><div><span>Selisih ke 76</span><b>${d.v>0?sg(d.v-MIN):"\u2013"}</b></div>
-    <div><span>Keterangan</span><b>${CAT[d.st][0]}</b></div></div><div>${note} Alokasi kuis pada skenario ini: ${al(d)}.${d.raw>CAP?` Skor kuis mentah ${fmt(d.raw)} dipotong ke ${CAP}.`:""}</div>`;
+  el.innerHTML=`<h2>${d.nama.toUpperCase()} · ${d.kelas} · ABSEN ${d.n}</h2>
+  <div class="kv">
+    <div><span>PHB 1 (Akhir)</span><b>${p1Disp}</b></div>
+    <div><span>PHB 2 (Akhir)</span><b>${p2Disp}</b></div>
+    <div><span>Kuis (L1 → Sisa)</span><b>${kuisDisp}</b></div>
+    <div><span>Nilai Harian Akhir</span><b>${d.nh} (${fmt(d.nhRaw)})</b></div>
+    <div><span>Selisih ke 76</span><b>${!d.hasMissingExam&&d.nh>0?sg(d.nh-MIN):"–"}</b></div>
+    <div><span>Status (${ATABS[asmt]})</span><b>${CAT[m.st][0]}</b></div>
+  </div><div>${stepNote}${calcLine}</div>`;
 }
-const pick=n=>{sel=sel===n?null:n;render()};
+
 document.addEventListener("click",e=>{
-  const aa=e.target.closest("[data-a]");if(aa){A=+aa.dataset.a;sel=null;return refresh()}
-  const mm=e.target.closest("[data-m]");if(mm){M=+mm.dataset.m;return refresh()}
   const tt=e.target.closest("[data-t]");if(tt)return setTab(tt.dataset.t);
-  const t=e.target.closest("[data-n]");if(t)return pick(+t.dataset.n);
+  const aa=e.target.closest("[data-a]");if(aa)return setAsmt(aa.dataset.a);
+  const t=e.target.closest("[data-n]");if(t){sel=sel===+t.dataset.n?null:+t.dataset.n;return render()}
   const f=e.target.closest("#filters button");
   if(f){if(f.dataset.k)kelas=f.dataset.k;else cat=cat===f.dataset.s?"":f.dataset.s;render();return}
   const hd=e.target.closest("th");
   if(hd){const c=hd.dataset.c;asc=sortC===c?!asc:true;sortC=c;render()}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.closest("tr[data-n]");if(t)pick(+t.dataset.n)}});
+document.addEventListener("keydown",e=>{if(e.key==="Enter"){const t=e.target.closest("tr[data-n]");if(t){sel=sel===+t.dataset.n?null:+t.dataset.n;render()}}});
 $("q").addEventListener("input",e=>{q=e.target.value.toLowerCase().trim();render()});
-setTab("AD");
+setTab("ALL");
 </script>
-
 </body>
 </html>
