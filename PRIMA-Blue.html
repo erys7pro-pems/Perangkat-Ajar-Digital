@@ -567,6 +567,23 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
 .tl-flt{border:1px solid var(--line);border-left:4px solid var(--tc);background:var(--panel);color:var(--muted);padding:5px 12px;font-size:13px;cursor:pointer;font-family:inherit;}
 .tl-flt.on{color:var(--text);background:color-mix(in srgb, var(--tc) 12%, var(--panel));}
 .tl-flt b{font-weight:600;font-size:12px;margin-left:4px;color:var(--muted);}
+/* Filter tag garis waktu */
+.tl-tagbar{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin:0 0 10px;padding:8px 10px;border:1px solid var(--line);background:var(--panel);}
+.tl-tg-lab{font-family:'Orbitron',sans-serif;font-size:10px;letter-spacing:.12em;color:var(--cyan);padding-top:7px;flex-shrink:0;}
+.tl-tg-list{display:flex;flex-wrap:wrap;gap:6px;flex:1;min-width:0;max-height:92px;overflow-y:auto;padding:1px;}
+.tl-tg-empty{font-size:12.5px;color:var(--muted);padding-top:5px;}
+.tl-tg-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap;flex-shrink:0;}
+.tl-tg-ctl .btn{padding:4px 10px;font-size:11px;}
+.tl-tg-res{font-size:12px;color:var(--muted);}
+.tl-evtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.tl-evtag{border:1px solid var(--line);background:none;color:var(--muted);font-family:inherit;font-size:12px;padding:2px 10px;border-radius:999px;cursor:pointer;line-height:1.5;}
+.tl-evtag:hover{color:var(--cyan);border-color:var(--cyan-dim);}
+.tl-evtag.inh{border-style:dashed;}
+.tl-evtag.on{background:rgba(43,227,255,.14);border-color:var(--cyan);color:var(--cyan);}
+.tl-tagsug{margin-top:8px;font-size:12.5px;color:var(--muted);}
+.tl-tagsug .tl-evtags{margin-top:6px;}
+.tl-tagsug-lab{margin-top:8px;}
+.tg-tl{padding:3px 10px;font-size:11px;margin-left:10px;}
 .tl-tools .btn{padding:6px 12px;font-size:13px;}
 .tl-stage{position:relative;overflow:hidden;border:1px solid var(--line);background:var(--panel);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:pan-y;min-height:170px;}
 .tl-stage:active{cursor:grabbing;}
@@ -1837,7 +1854,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       } else {
         var list = map[cur];
         body = '<div class="tg-cloud">'+names.map(function(t){ return '<button class="tg-chip'+(t===cur?' on':'')+'" data-t="'+esc(t)+'"># '+esc(t)+'<b>'+map[t].length+'</b></button>'; }).join('')+'</div>'+
-          '<div class="tg-sub">'+list.length+' item bertanda <b>#'+esc(cur)+'</b></div><div class="tg-list">'+list.map(function(e, i){
+          '<div class="tg-sub">'+list.length+' item bertanda <b>#'+esc(cur)+'</b>'+tlTagLinkHtml(cur)+'</div><div class="tg-list">'+list.map(function(e, i){
             var kind = e.k==='a' ? 'Pengumuman' : e.k==='s' ? 'Sub-panel' : 'Panel';
             var where = e.k==='s' ? e.m.name+' \u203a '+e.p.title : e.m.name+(e.k==='a' ? '' : ' \u00b7 '+(e.p.subpanels||[]).filter(function(x){ return isGuru() || viewerAllowedAccess().indexOf(itemAccess(x))!==-1; }).length+' sub-panel');
             var others = (e.o.tags||[]).filter(function(t){ return t!==cur; });
@@ -1848,6 +1865,8 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       ov.innerHTML = '<div class="modal tag-modal"><div class="tg-head"><div><div class="tg-eyebrow">Penanda</div><h4 class="tg-title">Tag</h4></div><button class="tg-x" data-close aria-label="Tutup">\u00d7</button></div>'+body+'</div>';
       ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
       ov.querySelectorAll('[data-t]').forEach(function(b){ b.onclick = function(){ cur = b.getAttribute('data-t'); draw(); }; });
+      var tgl = ov.querySelector('[data-tgtl]');
+      if(tgl) tgl.onclick = function(){ var t = tgl.getAttribute('data-tgtl'); closeOverlay(ov, function(){ tl.tags = [t]; tl.ppy = null; setView('timeline'); }); };
       ov.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(){
         var e = map[cur][+b.getAttribute('data-go')], p = e.p;
         closeOverlay(ov, function(){
@@ -1967,7 +1986,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
   var TL_MON = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
   var TL_MONF = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
   var TL_MIN = 0.2, TL_MAX = 3000;
-  var tl = {c:null, ppy:null, off:{}, moved:false};
+  var tl = {c:null, ppy:null, off:{}, moved:false, tags:[], mode:'any'};
   function tlData(){ if(!state.timeline || !Array.isArray(state.timeline.events)) state.timeline = {events:[]}; return state.timeline; }
   function tlToday(){ var d = new Date(); return d.getFullYear() + d.getMonth()/12 + (d.getDate()-1)/372; }
   function tlPos(e){ return e.y + ((e.m||1)-1)/12 + ((e.d||1)-1)/372; }
@@ -1976,11 +1995,105 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
   function tlLabel(y, m, d){ return (d?d+' ':'')+(m?TL_MONF[m-1]+' ':'')+tlYear(y); }
   function tlRange(e){ var a = tlLabel(e.y, e.m, e.d); return e.ey==null ? a : a+' \u2013 '+tlLabel(e.ey, e.em, e.ed); }
   function tlType(k){ return TL_TYPES.find(function(t){ return t.k===k; }) || TL_TYPES[1]; }
+  // ---- Tag garis waktu: tag milik entri (e.tags) + tag otomatis dari panel/sub-panel yang terhubung (e.src, selalu mengikuti perubahan di sana) ----
+  function tlOwnTags(e){ return Array.isArray(e.tags) ? e.tags : []; }
+  function tlSrcTags(e){
+    var info = e.src ? tlSrcInfo(e.src) : null, o = info && (info.sub || info.p);
+    return (o && Array.isArray(o.tags)) ? o.tags : [];
+  }
+  function tlTags(e){
+    var seen = {}, out = [];
+    tlOwnTags(e).concat(tlSrcTags(e)).forEach(function(t){ if(!seen[t]){ seen[t] = 1; out.push(t); } });
+    return out;
+  }
+  function tlMatch(e){
+    if(!tl.tags.length) return true;
+    var have = tlTags(e);
+    return tl.mode==='all' ? tl.tags.every(function(t){ return have.indexOf(t)!==-1; }) : tl.tags.some(function(t){ return have.indexOf(t)!==-1; });
+  }
+  function tlShown(){ return tlData().events.filter(tlMatch); }
+  function tlTagCounts(){
+    var map = {};
+    tlData().events.forEach(function(e){ tlTags(e).forEach(function(t){ map[t] = (map[t]||0)+1; }); });
+    return map;
+  }
+  function tlPrune(){ var m = tlTagCounts(); tl.tags = tl.tags.filter(function(t){ return m[t]; }); return m; } // buang pilihan filter yang tagnya sudah tidak dipakai
+  function tlEvTip(e){ var t = tlTags(e); return e.title + (t.length ? ' \u00b7 #'+t.join(' #') : ''); }
+  function tlEvTagsHtml(e){
+    var own = tlOwnTags(e), all = tlTags(e);
+    if(!all.length) return '';
+    return '<div class="tl-evtags">'+all.map(function(t){
+      var inh = own.indexOf(t)===-1;
+      return '<button class="tl-evtag'+(inh?' inh':'')+'" data-tlsetf="'+esc(t)+'" title="'+(inh?'Tag dari panel/sub-panel yang terhubung. ':'')+'Klik untuk memfilter garis waktu"># '+esc(t)+'</button>';
+    }).join('')+'</div>';
+  }
+  function tlTagBarHtml(){
+    var map = tlPrune(), names = Object.keys(map).sort(function(a, b){ return map[b]-map[a] || a.localeCompare(b); });
+    if(!names.length) return '<span class="tl-tg-lab">TAG</span><span class="tl-tg-empty">Belum ada tag. Beri tag pada entri (Edit), atau pada panel/sub-panel yang terhubung ke entri.</span>';
+    var chips = names.map(function(t){
+      return '<button class="tg-chip'+(tl.tags.indexOf(t)!==-1?' on':'')+'" data-tltag="'+esc(t)+'" title="Filter garis waktu berdasarkan #'+esc(t)+'"># '+esc(t)+'<b>'+map[t]+'</b></button>';
+    }).join('');
+    var ctl = '';
+    if(tl.tags.length){
+      ctl += '<span class="tl-tg-res">'+tlShown().length+' dari '+tlData().events.length+' entri</span>';
+      if(tl.tags.length>1) ctl += '<button class="btn" data-tlmode title="Cocokkan salah satu tag atau semua tag yang dipilih">'+(tl.mode==='all'?'Cocok: SEMUA tag':'Cocok: SALAH SATU')+'</button>';
+      ctl += '<button class="btn" data-tlreset>Hapus filter</button>';
+    }
+    return '<span class="tl-tg-lab">TAG</span><div class="tl-tg-list">'+chips+'</div>'+(ctl ? '<div class="tl-tg-ctl">'+ctl+'</div>' : '');
+  }
+  function tlRefreshFilter(fit){
+    var bar = document.getElementById('tl-tagbar');
+    if(bar){ bar.innerHTML = tlTagBarHtml(); tlWireTagBar(); }
+    var shown = tlShown();
+    document.querySelectorAll('[data-tlcnt]').forEach(function(b){ var k = b.getAttribute('data-tlcnt'); b.textContent = shown.filter(function(e){ return e.t===k; }).length; });
+    if(fit) tlFit('all'); else tlDraw();
+  }
+  function tlWireTagBar(){
+    var bar = document.getElementById('tl-tagbar'); if(!bar) return;
+    bar.querySelectorAll('[data-tltag]').forEach(function(b){ b.onclick = function(){
+      var t = b.getAttribute('data-tltag'), i = tl.tags.indexOf(t);
+      if(i>=0) tl.tags.splice(i, 1); else tl.tags.push(t);
+      tlRefreshFilter(true);
+    }; });
+    var md = bar.querySelector('[data-tlmode]'); if(md) md.onclick = function(){ tl.mode = tl.mode==='all' ? 'any' : 'all'; tlRefreshFilter(true); };
+    var rs = bar.querySelector('[data-tlreset]'); if(rs) rs.onclick = function(){ tl.tags = []; tlRefreshFilter(true); };
+  }
+  // Di formulir entri: tampilkan tag otomatis dari sumber + saran tag yang sudah ada (gabungan tag panel/sub-panel dan entri garis waktu)
+  function tlFormTagUi(ov, srcRef){
+    var inp = ov.querySelector('[data-f="tags"]'); if(!inp) return;
+    var inh = tlSrcTags({src:srcRef}), box = document.createElement('div'), vocab = {};
+    box.className = 'tl-tagsug';
+    var tm = tagMap(); Object.keys(tm).forEach(function(t){ vocab[t] = (vocab[t]||0)+tm[t].length; });
+    tlData().events.forEach(function(x){ tlOwnTags(x).forEach(function(t){ vocab[t] = (vocab[t]||0)+1; }); });
+    inh.forEach(function(t){ delete vocab[t]; });
+    var names = Object.keys(vocab).sort(function(a, b){ return vocab[b]-vocab[a] || a.localeCompare(b); }).slice(0, 18);
+    function draw(){
+      var c = parseTags(inp.value);
+      box.innerHTML = (inh.length ? '<div>Otomatis dari panel/sub-panel terhubung (tidak perlu diketik): '+inh.map(function(t){ return '<span class="tl-evtag inh">#'+esc(t)+'</span>'; }).join(' ')+'</div>' : '')+
+        (names.length ? '<div class="tl-tagsug-lab">Tag yang sudah ada (klik untuk menambah atau melepas):</div><div class="tl-evtags">'+names.map(function(t){
+          return '<button type="button" class="tl-evtag'+(c.indexOf(t)!==-1?' on':'')+'" data-sug="'+esc(t)+'"># '+esc(t)+'</button>';
+        }).join('')+'</div>' : '');
+      box.querySelectorAll('[data-sug]').forEach(function(b){ b.onclick = function(){
+        var t = b.getAttribute('data-sug'), cur = parseTags(inp.value), i = cur.indexOf(t);
+        if(i>=0) cur.splice(i, 1); else if(cur.length<8) cur.push(t);
+        inp.value = cur.join(', '); draw();
+      }; });
+    }
+    inp.addEventListener('input', draw);
+    inp.parentNode.insertBefore(box, inp.nextSibling);
+    draw();
+  }
+  function tlTagLinkHtml(t){
+    if(!isGuru()) return '';
+    var n = tlData().events.filter(function(e){ return tlTags(e).indexOf(t)!==-1; }).length;
+    return n ? '<button class="btn tg-tl" data-tgtl="'+esc(t)+'">Lihat '+n+' entri di Garis waktu</button>' : '';
+  }
   function timelineHtml(){
-    var ev = tlData().events;
+    var ev = tlData().events, shownEv; tlPrune(); shownEv = tlShown();
     return '<div class="tl-wrap"><div class="tl-bar-top"><div class="tl-filters">'+TL_TYPES.map(function(t){
-      return '<button class="tl-flt'+(tl.off[t.k]?'':' on')+'" data-tlflt="'+t.k+'" style="--tc:'+t.c+'" title="Tampilkan atau sembunyikan lajur">'+t.n+'<b>'+ev.filter(function(e){ return e.t===t.k; }).length+'</b></button>';
+      return '<button class="tl-flt'+(tl.off[t.k]?'':' on')+'" data-tlflt="'+t.k+'" style="--tc:'+t.c+'" title="Tampilkan atau sembunyikan lajur">'+t.n+'<b data-tlcnt="'+t.k+'">'+shownEv.filter(function(e){ return e.t===t.k; }).length+'</b></button>';
     }).join('')+'</div><div class="tl-tools"><button class="btn" data-tlfit="all">Semua</button><button class="btn" data-tlfit="recent">Terkini</button><button class="btn" data-tlfit="today">Hari ini</button><button class="btn" data-tlzoom="0.6" title="Perkecil">\u2212</button><button class="btn" data-tlzoom="1.6" title="Perbesar">+</button><button class="btn" data-tlimport title="Impor dari CSV, JSON, atau hasil AI">Impor</button><button class="btn" data-tlexport title="Unduh seluruh data garis waktu (JSON)">Ekspor</button><button class="btn btn-primary" data-tladd>+ Tambah</button></div></div>'+
+      '<div class="tl-tagbar" id="tl-tagbar">'+tlTagBarHtml()+'</div>'+
       '<div class="tl-stage" id="tl-stage"></div><div class="tl-hint">Seret untuk menggeser, gulir mouse untuk memperbesar atau memperkecil. Klik penanda untuk melihat detail. Halaman ini hanya untuk guru.</div></div>';
   }
   function tlFit(kind){
@@ -1989,8 +2102,10 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     else {
       if(kind==='recent'){ a = now-1.2; b = now+4; }
       else {
-        var lo = now-2, hi = now+5;
-        tlData().events.forEach(function(e){ lo = Math.min(lo, tlPos(e)); hi = Math.max(hi, tlEnd(e)||tlPos(e)); });
+        var lo = now-2, hi = now+5, sh = tlShown();
+        if(tl.tags.length && sh.length){ lo = Infinity; hi = -Infinity; } // saat difilter, pas-kan ke entri yang cocok saja
+        sh.forEach(function(e){ lo = Math.min(lo, tlPos(e)); hi = Math.max(hi, tlEnd(e)||tlPos(e)); });
+        if(hi-lo<2){ var mid = (lo+hi)/2; lo = mid-1; hi = mid+1; }
         a = lo-(hi-lo)*0.05; b = hi+(hi-lo)*0.05;
       }
       tl.ppy = Math.min(TL_MAX, Math.max(TL_MIN, W/(b-a))); tl.c = (a+b)/2;
@@ -2016,9 +2131,9 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
         if(ppy>=720) lab += '<span class="tl-tk tl-mo" style="left:'+x+'px">'+TL_MON[m]+'</span>';
       }
     }
-    var all = tlData().events, top = 36, lanesHtml = '';
+    var all = tlData().events, shown = tlShown(), filt = tl.tags.length>0, top = 36, lanesHtml = '';
     TL_TYPES.filter(function(t){ return !tl.off[t.k]; }).forEach(function(t){
-      var items = all.filter(function(e){ return e.t===t.k && (tlEnd(e)||tlPos(e))>=tL && tlPos(e)<=tR; }).sort(function(a, b){ return tlPos(a)-tlPos(b); });
+      var items = shown.filter(function(e){ return e.t===t.k && (tlEnd(e)||tlPos(e))>=tL && tlPos(e)<=tR; }).sort(function(a, b){ return tlPos(a)-tlPos(b); });
       var rowEnd = [], out = '';
       items.forEach(function(e){
         var s = tlPos(e), en = tlEnd(e), xs = X(s), w = Math.min(190, 24+e.title.length*7), r = 0, lx = en!=null ? Math.max(xs, 4) : xs;
@@ -2028,18 +2143,18 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
         var ty = 28 + r*40;
         if(en!=null){
           var L = Math.max(xs, -4), R = Math.min(X(en), W+4);
-          out += '<button class="tl-ev tl-rg" data-ev="'+e.id+'" style="left:'+L+'px;top:'+ty+'px;width:'+Math.max(R-L, 12)+'px;--tc:'+t.c+'" title="'+esc(e.title)+'"><span class="tl-t">'+esc(e.title)+'</span><span class="tl-d">'+esc(tlRange(e))+'</span></button>';
+          out += '<button class="tl-ev tl-rg" data-ev="'+e.id+'" style="left:'+L+'px;top:'+ty+'px;width:'+Math.max(R-L, 12)+'px;--tc:'+t.c+'" title="'+esc(tlEvTip(e))+'"><span class="tl-t">'+esc(e.title)+'</span><span class="tl-d">'+esc(tlRange(e))+'</span></button>';
         } else {
-          out += '<button class="tl-ev" data-ev="'+e.id+'" style="left:'+(xs-5)+'px;top:'+ty+'px;--tc:'+t.c+'" title="'+esc(e.title)+'"><i></i><span class="tl-t">'+esc(e.title)+'</span><span class="tl-d">'+esc(tlRange(e))+'</span></button>';
+          out += '<button class="tl-ev" data-ev="'+e.id+'" style="left:'+(xs-5)+'px;top:'+ty+'px;--tc:'+t.c+'" title="'+esc(tlEvTip(e))+'"><i></i><span class="tl-t">'+esc(e.title)+'</span><span class="tl-d">'+esc(tlRange(e))+'</span></button>';
         }
       });
       var h = 28 + Math.max(rowEnd.length, 1)*40 + 6;
-      lanesHtml += '<div class="tl-lane" style="top:'+top+'px;height:'+h+'px;--tc:'+t.c+'"><div class="tl-lh">'+t.n+' \u00b7 '+all.filter(function(e){ return e.t===t.k; }).length+'</div>'+out+'</div>';
+      lanesHtml += '<div class="tl-lane" style="top:'+top+'px;height:'+h+'px;--tc:'+t.c+'"><div class="tl-lh">'+t.n+' \u00b7 '+(filt ? shown.filter(function(e){ return e.t===t.k; }).length+' / ' : '')+all.filter(function(e){ return e.t===t.k; }).length+'</div>'+out+'</div>';
       top += h;
     });
     var nowHtml = (now>=tL && now<=tR) ? '<i class="tl-now" style="left:'+X(now)+'px"></i><span class="tl-nowl" style="left:'+X(now)+'px">Hari ini</span>' : '';
     st.style.height = Math.max(top+4, 170)+'px';
-    st.innerHTML = '<div class="tl-ruler">'+lab+'</div>'+grid+lanesHtml+nowHtml+(all.length?'':'<div class="tl-empty">Belum ada data.<br>Klik <b>+ Tambah</b> atau <b>Impor</b> untuk memasukkan informasi, kejadian, tokoh, atau kegiatan.</div>');
+    st.innerHTML = '<div class="tl-ruler">'+lab+'</div>'+grid+lanesHtml+nowHtml+(all.length?(shown.length?'':'<div class="tl-empty">Tidak ada entri yang cocok dengan tag terpilih.<br>Ubah pilihan tag atau klik <b>Hapus filter</b>.</div>'):'<div class="tl-empty">Belum ada data.<br>Klik <b>+ Tambah</b> atau <b>Impor</b> untuk memasukkan informasi, kejadian, tokoh, atau kegiatan.</div>');
     st.querySelectorAll('[data-ev]').forEach(function(b){ b.onclick = function(){ if(!tl.moved) openTlEvent(b.getAttribute('data-ev')); }; });
   }
   function wireTimeline(){
@@ -2050,6 +2165,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     }; });
     document.querySelectorAll('[data-tlfit]').forEach(function(b){ b.onclick = function(){ tlFit(b.getAttribute('data-tlfit')); }; });
     document.querySelectorAll('[data-tlzoom]').forEach(function(b){ b.onclick = function(){ tlZoom(+b.getAttribute('data-tlzoom')); }; });
+    tlWireTagBar();
     var add = document.querySelector('[data-tladd]'); if(add) add.onclick = function(){ tlForm(); };
     var imp = document.querySelector('[data-tlimport]'); if(imp) imp.onclick = openTlImport;
     var exp = document.querySelector('[data-tlexport]'); if(exp) exp.onclick = tlExport;
@@ -2073,10 +2189,14 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
     ov.addEventListener('click', function(ev){ if(ev.target===ov) closeOverlay(ov); });
     ov.innerHTML = '<div class="modal"><span class="tl-kind" style="--tc:'+t.c+'">'+t.n+'</span>'+(e.cat?'<span class="tl-cat">'+esc(e.cat)+'</span>':'')+'<h4 class="hud-font">'+esc(e.title)+'</h4><div class="sub">'+esc(tlRange(e))+'</div>'+
-      (e.note?'<div class="tl-note">'+esc(e.note)+'</div>':'')+tlSrcHtml(e)+(e.cal?'<div class="tl-srcline">Agenda di Kalender: <b>'+(e.cal==='all'?'semua pengguna':'hanya guru')+'</b></div>':'')+(url?'<a class="sub-link" href="'+esc(url)+'" target="_blank" rel="noopener" style="margin-top:12px;display:inline-block">'+esc(url)+'</a>':'')+
+      (e.note?'<div class="tl-note">'+esc(e.note)+'</div>':'')+tlEvTagsHtml(e)+tlSrcHtml(e)+(e.cal?'<div class="tl-srcline">Agenda di Kalender: <b>'+(e.cal==='all'?'semua pengguna':'hanya guru')+'</b></div>':'')+(url?'<a class="sub-link" href="'+esc(url)+'" target="_blank" rel="noopener" style="margin-top:12px;display:inline-block">'+esc(url)+'</a>':'')+
       '<div class="modal-actions"><button class="btn" data-close>Tutup</button><button class="btn" data-del>Hapus</button><button class="btn btn-primary" data-edit>Edit</button></div></div>';
     ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
     ov.querySelector('[data-edit]').onclick = function(){ closeOverlay(ov, function(){ tlForm(e); }); };
+    ov.querySelectorAll('[data-tlsetf]').forEach(function(b){ b.onclick = function(){
+      var t = b.getAttribute('data-tlsetf');
+      closeOverlay(ov, function(){ tl.tags = [t]; tlRefreshFilter(true); });
+    }; });
     var go = ov.querySelector('[data-tlgo]');
     if(go) go.onclick = function(){
       var info = tlSrcInfo(e.src); if(!info) return;
@@ -2096,10 +2216,11 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     pre = pre||{};
     var v = e||{}, val = function(k, fb){ return raw ? (raw[k]||'') : (fb==null ? '' : String(fb)); };
     var MO = [{value:'', label:'\u2014'}].concat(TL_MONF.map(function(n, i){ return {value:String(i+1), label:n}; }));
-    openModal(e ? 'Edit data garis waktu' : 'Tambah ke garis waktu', null, [
+    var tfOv = openModal(e ? 'Edit data garis waktu' : 'Tambah ke garis waktu', null, [
       {name:'t', label:'Jenis', type:'select', value:val('t', v.t||'kejadian'), options:TL_TYPES.map(function(t){ return {value:t.k, label:t.n}; })},
       {name:'title', label:'Judul', placeholder:'Contoh: Proklamasi Kemerdekaan', value:val('title', v.title!=null ? v.title : pre.title)},
       {name:'cat', label:'Kategori (opsional: Sejarah, Pribadi, Institusi, dll.)', placeholder:'Sejarah', value:val('cat', v.cat)},
+      {name:'tags', label:'Tag topik (opsional, pisahkan dengan koma)', placeholder:'contoh: ekosistem, kelas x', value:val('tags', (v.tags||[]).join(', '))},
       {name:'y', label:'Tahun mulai (negatif untuk SM)', placeholder:'1945', value:val('y', v.y)},
       {name:'m', label:'Bulan (opsional)', type:'select', value:val('m', v.m), options:MO},
       {name:'d', label:'Tanggal (opsional, perlu bulan)', placeholder:'17', value:val('d', v.d)},
@@ -2127,6 +2248,8 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       }
       if(f.note) o.note = f.note;
       if(f.cat) o.cat = f.cat.trim().slice(0, 40);
+      var inhT = tlSrcTags({src:(e && e.src) || pre.src}), ownT = parseTags(f.tags).filter(function(t){ return inhT.indexOf(t)===-1; }); // tag dari sumber tidak disalin agar tetap sinkron
+      if(ownT.length) o.tags = ownT;
       if(f.cal){
         if(!(o.y>0 && o.m && o.d)) return bad('Agar tampil di Kalender, isi tahun (Masehi), bulan, dan tanggal mulai.');
         if(o.ey!=null && !(o.ey>0 && o.em && o.ed)) return bad('Untuk rentang di Kalender, isi juga bulan dan tanggal selesai.');
@@ -2142,6 +2265,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       save();
       showToast(f.cal ? 'Entri disimpan dan ditambahkan ke Kalender.' : 'Entri disimpan ke garis waktu.');
     }, 'Simpan');
+    tlFormTagUi(tfOv, (e && e.src) || pre.src);
   }
 
 
@@ -2150,7 +2274,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
   var TL_KEYS = {jenis:'jenis',type:'jenis',tipe:'jenis',judul:'judul',title:'judul',nama:'judul',mulai:'mulai',start:'mulai',tanggal_mulai:'mulai',waktu:'mulai',tanggal:'mulai',
     selesai:'selesai',end:'selesai',akhir:'selesai',tanggal_selesai:'selesai',tahun:'tahun',year:'tahun',bulan:'bulan',month:'bulan',hari:'hari',tgl:'hari',day:'hari',
     tahun_selesai:'tahun_selesai',bulan_selesai:'bulan_selesai',hari_selesai:'hari_selesai',tgl_selesai:'hari_selesai',kategori:'kategori',category:'kategori',kelompok:'kategori',
-    agenda:'agenda',kalender:'agenda',keterangan:'keterangan',note:'keterangan',deskripsi:'keterangan',description:'keterangan',catatan:'keterangan',tautan:'tautan',link:'tautan',url:'tautan'};
+    agenda:'agenda',kalender:'agenda',tag:'tag',tags:'tag',topik:'tag',keterangan:'keterangan',note:'keterangan',deskripsi:'keterangan',description:'keterangan',catatan:'keterangan',tautan:'tautan',link:'tautan',url:'tautan'};
   var TL_TYPE_ALIAS = {informasi:'informasi',info:'informasi',fakta:'informasi',information:'informasi',kejadian:'kejadian',peristiwa:'kejadian',sejarah:'kejadian',event:'kejadian',
     tokoh:'tokoh',orang:'tokoh',person:'tokoh',figure:'tokoh',kegiatan:'kegiatan',aktivitas:'kegiatan',acara:'kegiatan',agenda:'kegiatan',activity:'kegiatan'};
   function tlChk(y, m, d){ if(isNaN(y) || m>12 || d>31 || (d && !m)) return null; var o = {y:y}; if(m) o.m = m; if(d) o.d = d; return o; }
@@ -2190,6 +2314,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     if(b){ ev.ey = b.y; if(b.m) ev.em = b.m; if(b.d) ev.ed = b.d; if(tlEnd(ev) < tlPos(ev)) return {err:'Selesai lebih awal dari mulai'}; }
     if(tlHas(r.keterangan)) ev.note = String(r.keterangan).trim().slice(0, 1000);
     if(tlHas(r.kategori)) ev.cat = String(r.kategori).trim().slice(0, 40);
+    if(tlHas(r.tag)){ var tgi = parseTags(Array.isArray(r.tag) ? r.tag.join(',') : r.tag); if(tgi.length) ev.tags = tgi; }
     var u = safeHref(r.tautan); if(u) ev.link = u;
     var ag = String(r.agenda==null ? '' : r.agenda).trim().toLowerCase();
     if(ag && ev.y>0 && ev.m && ev.d && (ev.ey==null || (ev.ey>0 && ev.em && ev.ed))){
@@ -2241,13 +2366,14 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
       var o = {jenis:e.t, judul:e.title, mulai:tlIso(e.y, e.m, e.d)};
       if(e.ey!=null) o.selesai = tlIso(e.ey, e.em, e.ed);
       if(e.cat) o.kategori = e.cat; if(e.note) o.keterangan = e.note; if(e.link) o.tautan = e.link;
+      var tgx = tlTags(e); if(tgx.length) o.tag = tgx.join(', ');
       return o;
     });
     tlDownload('garis-waktu.json', JSON.stringify(out, null, 2), 'application/json');
   }
   function tlAiPrompt(){
     return 'Ubah teks di bawah menjadi daftar entri garis waktu. Balas HANYA dengan JSON array, tanpa penjelasan lain.\n\n'+
-      'Setiap entri berbentuk:\n{"jenis":"kejadian | tokoh | kegiatan | informasi","judul":"...","mulai":"YYYY-MM-DD atau YYYY-MM atau YYYY (tahun SM diberi minus, mis. -500)","selesai":"(opsional, format sama; untuk tokoh isi tanggal wafat, untuk kegiatan isi tanggal akhir)","kategori":"(opsional: Sejarah, Pribadi, atau Institusi)","keterangan":"ringkasan 1-2 kalimat","tautan":"(opsional)"}\n\n'+
+      'Setiap entri berbentuk:\n{"jenis":"kejadian | tokoh | kegiatan | informasi","judul":"...","mulai":"YYYY-MM-DD atau YYYY-MM atau YYYY (tahun SM diberi minus, mis. -500)","selesai":"(opsional, format sama; untuk tokoh isi tanggal wafat, untuk kegiatan isi tanggal akhir)","kategori":"(opsional: Sejarah, Pribadi, atau Institusi)","tag":"(opsional: 1-3 topik singkat huruf kecil, pisahkan dengan koma, mis. ekosistem, kelas x)","keterangan":"ringkasan 1-2 kalimat","tautan":"(opsional)"}\n\n'+
       'Aturan:\n- Jangan mengarang tanggal. Jika tidak pasti, pakai tahun saja dan tulis "(perkiraan)" di keterangan.\n- Satu peristiwa, tokoh, atau kegiatan = satu entri.\n- Tanggal hari ini: '+ymd(new Date())+'.\n\nTEKS:\n[tempel teks di sini]';
   }
   function openTlImport(){
@@ -2255,7 +2381,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
     var st = {text:'', def:'kejadian', items:null};
     var ov = document.createElement('div'); ov.className = 'modal-overlay'; document.body.appendChild(ov);
     ov.addEventListener('click', function(e){ if(e.target===ov) closeOverlay(ov); });
-    var TEMPLATE = 'jenis,judul,mulai,selesai,kategori,keterangan,tautan\nkejadian,Proklamasi Kemerdekaan Indonesia,1945-08-17,,Sejarah,Dibacakan di Jakarta,\ntokoh,Ir. Soekarno,1901-06-06,1970-06-21,Sejarah,Presiden pertama Indonesia,\nkegiatan,Rapat kerja institusi,2026-01-15,2026-01-17,Institusi,Agenda tahunan,\nkegiatan,Wisuda anak,2030-07-20,,Pribadi,,\n';
+    var TEMPLATE = 'jenis,judul,mulai,selesai,kategori,keterangan,tautan,tag\nkejadian,Proklamasi Kemerdekaan Indonesia,1945-08-17,,Sejarah,Dibacakan di Jakarta,,kemerdekaan; indonesia\ntokoh,Ir. Soekarno,1901-06-06,1970-06-21,Sejarah,Presiden pertama Indonesia,,kemerdekaan; tokoh nasional\nkegiatan,Rapat kerja institusi,2026-01-15,2026-01-17,Institusi,Agenda tahunan,,rapat\nkegiatan,Wisuda anak,2030-07-20,,Pribadi,,,keluarga\n';
     function check(){
       var parsed = tlParseInput(st.text);
       if(parsed.err){ showToast(parsed.err); return; }
@@ -2299,7 +2425,7 @@ main{padding:24px 16px 64px;max-width:1100px;margin:0 auto;}
           st.items.map(function(it, i){
             if(it.err) return '<tr class="err"><td></td><td>\u2014</td><td>'+esc(it.title)+'</td><td>\u2014</td><td class="imp-st">'+esc(it.err)+'</td></tr>';
             var t = tlType(it.ev.t);
-            return '<tr class="'+(it.dup?'dup':'')+'"><td><input type="checkbox" data-impck="'+i+'"'+(it.sel?' checked':'')+'></td><td style="color:'+t.c+'">'+t.n+(it.ev.cat?'<br><small>'+esc(it.ev.cat)+'</small>':'')+'</td><td>'+esc(it.ev.title)+'</td><td>'+esc(tlRange(it.ev))+'</td><td class="imp-st">'+(it.dup?'Sudah ada':'Baru')+'</td></tr>';
+            return '<tr class="'+(it.dup?'dup':'')+'"><td><input type="checkbox" data-impck="'+i+'"'+(it.sel?' checked':'')+'></td><td style="color:'+t.c+'">'+t.n+(it.ev.cat?'<br><small>'+esc(it.ev.cat)+'</small>':'')+'</td><td>'+esc(it.ev.title)+(it.ev.tags?'<br><small>#'+it.ev.tags.map(function(x){ return esc(x); }).join(' #')+'</small>':'')+'</td><td>'+esc(tlRange(it.ev))+'</td><td class="imp-st">'+(it.dup?'Sudah ada':'Baru')+'</td></tr>';
           }).join('')+'</tbody></table></div>'+
           '<div class="modal-actions"><button class="btn" data-impback>\u2039 Kembali</button><button class="btn" data-close>Batal</button><button class="btn btn-primary" data-impgo'+(selN?'':' disabled')+'>Impor '+selN+' entri</button></div></div>';
         ov.querySelectorAll('[data-impck]').forEach(function(c){ c.onchange = function(){ st.items[+c.getAttribute('data-impck')].sel = c.checked; draw(); }; });
