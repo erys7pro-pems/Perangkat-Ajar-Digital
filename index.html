@@ -350,7 +350,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .uf-strong{color:var(--text);font-weight:700;}
 .uf-where{color:var(--muted);}
 .uf-left{flex-shrink:0;font-size:10.5px;color:var(--muted);}
-.panel-card.flash{animation:flashCard 2.4s ease-in-out;}
+.panel-card.flash,.prow.flash{animation:flashCard 2.4s ease-in-out;}
 /* menyala 2 kali: puncak di 18% dan 68%, redup di 43% */
 @keyframes flashCard{0%,43%,100%{box-shadow:none;}18%,68%{box-shadow:inset 0 0 0 2px var(--violet),inset 0 0 34px rgba(123,97,255,.4);}}
 /* Geser menu (guru) */
@@ -771,6 +771,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .prow:hover{border-left-color:var(--cyan);background:color-mix(in srgb, var(--cyan) 7%, var(--panel));}
 .prow.ann{border-left-color:var(--amber);}
 .prow:focus-visible{outline:2px solid var(--cyan);outline-offset:-2px;}
+.prow{position:relative;}
 .prow-kind{flex-shrink:0;min-width:84px;text-align:center;font-size:12px;color:var(--cyan);border:1px solid var(--cyan-dim);padding:0 7px;}
 .prow.ann .prow-kind{color:var(--amber);border-color:var(--amber);}
 .prow-main{flex:1;min-width:0;}
@@ -991,10 +992,12 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       '<div class="uf-sub">Otomatis dari menu, panel &amp; sub-panel baru · berlaku 3 hari</div></div>'+
       '<div class="uf-list">'+rows+'</div></div>';
   }
+  // Elemen panel/pengumuman di layar: kartu biasa (.panel-card) atau, pada tampilan baris, baris ringkas (.prow)
+  function panelEl(id){ return document.querySelector('.panel-card[data-pid="'+id+'"], .panel-card[data-aid="'+id+'"], .prow[data-prow="'+id+'"]'); }
   function goToItem(menuId, panelId){
     state.activeMenu = menuId; render(); persistLocal();
     if(panelId){
-      var el = document.querySelector('.panel-card[data-pid="'+panelId+'"]');
+      var el = panelEl(panelId);
       if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); }
     }
   }
@@ -1828,7 +1831,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     if(op) op.onclick = function(){ closeOverlay(ov, function(){
       view = 'panel'; try{ localStorage.setItem(VIEW_KEY, view); }catch(e){}
       goToItem(p.menuId, null);
-      var el = document.querySelector('.panel-card[data-aid="'+p.id+'"]');
+      var el = panelEl(p.id);
       if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); }
     }); };
   }
@@ -2005,7 +2008,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
         closeOverlay(ov, function(){
           if(view!=='panel'){ view = 'panel'; try{ localStorage.setItem(VIEW_KEY, view); }catch(x){} }
           goToItem(p.menuId, e.k==='a' ? null : p.id);
-          if(e.k==='a'){ var el = document.querySelector('.panel-card[data-aid="'+p.id+'"]'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); } }
+          if(e.k==='a'){ var el = panelEl(p.id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); } }
           if(e.k==='s') setTimeout(function(){ openPanelDetail(p.id); }, 300);
         });
       }; });
@@ -2362,7 +2365,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     if(view!=='panel'){ view = 'panel'; try{ localStorage.setItem(VIEW_KEY, view); }catch(x){} }
     var p = e.p;
     goToItem(p.menuId, e.k==='a' ? null : p.id);
-    if(e.k==='a'){ var el = document.querySelector('.panel-card[data-aid="'+p.id+'"]'); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); } }
+    if(e.k==='a'){ var el = panelEl(p.id); if(el){ el.scrollIntoView({behavior:'smooth', block:'center'}); el.classList.add('flash'); setTimeout(function(){ el.classList.remove('flash'); }, 2500); } }
     if(e.k==='s') setTimeout(function(){ openPanelDetail(p.id); }, 300);
   }
 
