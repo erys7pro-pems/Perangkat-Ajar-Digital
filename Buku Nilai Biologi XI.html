@@ -56,7 +56,7 @@ th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #0e3550;white-spa
 th{color:var(--cy);cursor:pointer;user-select:none;font-weight:600}
 tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
 .tag{padding:2px 8px;border:1px solid;font-size:14px}
-.tag.l{color:var(--cy);border-color:var(--cy2)}.tag.g{color:var(--gr);border-color:#2a9f65}}.tag.m{color:var(--mut);border-color:var(--mut)}.tag.r{color:var(--am);border-color:var(--am)}
+.tag.l{color:var(--cy);border-color:var(--cy2)}.tag.g{color:var(--gr);border-color:#2a9f65}.tag.m{color:var(--mut);border-color:var(--mut)}.tag.r{color:var(--am);border-color:var(--am)}
 .cap-note{font-size:13px;color:var(--mut)}
 .plus-note{font-size:13px;color:var(--gr);font-weight:600}
 #detail{display:none}#detail.open{display:block;border-color:var(--cy)}
@@ -78,7 +78,7 @@ tr.row{cursor:pointer}tr.row:hover td,tr.sel td{background:#0b2a42}
   <div>
     <h1>BUKU NILAI BIOLOGI · KELAS XI</h1>
     <p class="meta">MAN Insan Cendekia Lampung Timur · <b id="kl"></b> · Semester 1 · TP 2026-2027 · Guru: Ery Santosa, S.Pd.</p>
-    <p class="meta">Asesmen <b id="al"></b> · KKM <b>76</b> · <b>Langkah 1 (Alokasi Optimal):</b> Kuis (maks. <b>20</b> poin, tanda * = dipotong) memprioritaskan PHB yang sudah diikuti &amp; paling dekat ke KKM <b>76</b> (selisih terkecil lebih dulu, maks. <b>76</b>) · <b>Langkah 2:</b> Remidi PHB jika setelah kuis masih &lt; 76 (maks. <b>76</b>) · Rapor = <b>70%</b> Harian + <b>30%</b> ASAS</p>
+    <p class="meta">Asesmen <b id="al"></b> · KKM <b>76</b> · <b>Langkah 1 (Alokasi Optimal):</b> Kuis (maks. <b>20</b> poin, tanda * = dipotong) memprioritaskan PHB yang sudah diikuti &amp; paling dekat ke KKM <b>76</b> (selisih terkecil lebih dulu, maks. <b>76</b>) · <b>Langkah 2:</b> Remidi PHB jika setelah kuis masih &lt; 76 (maks. <b>76</b>, atau dilonggarkan seperlunya dari nilai asli remidi agar Rapor = <b>76</b>) · Rapor = <b>70%</b> Harian + <b>30%</b> ASAS</p>
   </div>
 </header>
 
@@ -126,7 +126,7 @@ const RAW=[
 ["AD", 4, "Aurellia Adani", "11 A", 81, 0, 68.42, 0, 80, 10],
 ["AD", 5, "Azka Faeyza Alfarid", "11 A", 72, 0, 84.21, 0, 71.43, 22],
 ["AD", 6, "Azka Nawwafa Amani", "11 A", 78, 0, 89.47, 0, 91.43, 3],
-["AD", 7, "Echa Navalin Dexa", "11 A", 69, 52.78, 78.95, 0, 74.29, 1],
+["AD", 7, "Echa Navalin Dexa", "11 A", 69, 78, 78.95, 0, 74.29, 1],
 ["AD", 8, "Faeyza Nasywa Ashari", "11 A", 86, 0, 92.11, 0, 88.57, 6],
 ["AD", 9, "Falih Fadhlurrohman", "11 A", 75, 0, 89.47, 0, 82.86, 13.5],
 ["AD", 10, "Fatimatuzzahra Putri Praya", "11 A", 89, 0, 92.11, 0, 97.14, 23.5],
@@ -135,18 +135,18 @@ const RAW=[
 ["AD", 13, "Muhammad Alden Arrafi", "11 A", 81, 0, 89.47, 0, 88.57, 2.5],
 ["AD", 14, "Muhammad Fakhri Kamal", "11 A", 56, 91.67, 76.32, 0, 82.86, 8],
 ["AD", 15, "Muhammad Yusuf Farras Yuliansyah", "11 A", 69, 78, 86.84, 0, 94.29, 5],
-["AD", 16, "Daffa Hazim Rafeyfa", "11 D", 50, 0, 71.05, 0, 80, 7],
+["AD", 16, "Daffa Hazim Rafeyfa", "11 D", 50, 89, 71.05, 0, 80, 7],
 ["AD", 17, "Fakhri Akbar Lesmana", "11 D", 61, 0, 76.32, 0, 85.71, 11],
-["AD", 18, "Farah Aulia Anggraini", "11 D", 61, 0, 81.58, 0, 82.86, 1],
+["AD", 18, "Farah Aulia Anggraini", "11 D", 61, 72, 81.58, 0, 82.86, 1],
 ["AD", 19, "Fathir Rizky Aditya", "11 D", 72, 0, 84.21, 0, 91.43, 11.5],
-["AD", 20, "Ghifari Fajar Efendi", "11 D", 64, 0, 86.84, 0, 82.86, 4.5],
+["AD", 20, "Ghifari Fajar Efendi", "11 D", 64, 83, 86.84, 0, 82.86, 4.5],
 ["AD", 21, "Khansa Tsabita", "11 D", 86, 0, 76.32, 0, 91.43, 2],
 ["AD", 22, "Mutia Ahsana Amala", "11 D", 69, 0, 92.11, 0, 80, 6],
 ["AD", 23, "Syahdan Alvaro Juan", "11 D", 67, 0, 92.11, 0, 80, 10.5],
 ["AD", 24, "Wahib Kaamil", "11 D", 58, 0, 89.47, 0, 77.14, 15.5],
-["B", 1, "Aisyah Az Zahra", "11 B", 58, 0, 71, 78.95, 62.86, 4],
+["B", 1, "Aisyah Az Zahra", "11 B", 64, 0, 71, 78.95, 62.86, 4],
 ["B", 2, "Ajeng Triadianti", "11 B", 75, 0, 92, 0, 97.14, 13],
-["B", 3, "Alifa Dzatil Izzah", "11 B", 61, 0, 68, 76.32, 77.14, 2],
+["B", 3, "Alifa Dzatil Izzah", "11 B", 61, 97, 68, 76.32, 77.14, 2],
 ["B", 4, "Anedza Wali Dipajuga", "11 B", 75, 0, 74, 0, 85.71, 9.5],
 ["B", 5, "Arifah Fitri Hanifayanti Susilo", "11 B", 78, 0, 82, 0, 77.14, 6],
 ["B", 6, "Assyifa Zahra Khairunnisa", "11 B", 78, 0, 78.95, 0, 85.71, 18],
@@ -156,8 +156,8 @@ const RAW=[
 ["B", 10, "Javier Zhafran Habibie", "11 B", 58, 0, 92.11, 0, 80, 1],
 ["B", 11, "Keysha Amirasyifa Sopwan", "11 B", 75, 0, 89, 0, 85.71, 22],
 ["B", 12, "Lutfhia Al Zafiraa", "11 B", 89, 0, 97.37, 0, 88.57, 15.5],
-["B", 13, "Muhammad Alfian Saputra", "11 B", 56, 0, 63, 81.58, 77.14, 3.5],
-["B", 14, "Nadihan Bima Saktia Nugraha", "11 B", 53, 0, 92.11, 0, 85.71, 3],
+["B", 13, "Muhammad Alfian Saputra", "11 B", 56, 81, 63, 81.58, 77.14, 3.5],
+["B", 14, "Nadihan Bima Saktia Nugraha", "11 B", 53, 72, 92.11, 0, 85.71, 3],
 ["B", 15, "Neda Kalia Alfaqi", "11 B", 72, 0, 94.74, 0, 77.14, 22],
 ["B", 16, "Okseha Rojiza Walafia", "11 B", 72, 0, 86.84, 0, 85.71, 3.5],
 ["B", 17, "Rasya Herian Candra", "11 B", 58, 0, 94.74, 0, 74.29, 20],
@@ -173,15 +173,15 @@ const RAW=[
 ["C", 4, "Arhasan Aditya Raya Gani Putra", "11 C", 50, 0, 71.05, 0, 68.57, 4.5],
 ["C", 5, "Azka Abimanyu Ibadurrahman", "11 C", 67, 0, 68.42, 0, 71.43, 14.5],
 ["C", 6, "Hafidh Fakhri Arfadhia", "11 C", 78, 0, 89.47, 0, 85.71, 11],
-["C", 7, "Hayu Artaneisya", "11 C", 64, 0, 71.05, 0, 68.57, 5.5],
-["C", 8, "Ilham Falah Maulana", "11 C", 50, 0, 76.32, 0, 71.43, 7.5],
-["C", 9, "Jely Ananta Karena", "11 C", 61, 81, 52.63, 0, 65.71, 3],
+["C", 7, "Hayu Artaneisya", "11 C", 64, 92, 71.05, 0, 68.57, 5.5],
+["C", 8, "Ilham Falah Maulana", "11 C", 50, 81, 76.32, 0, 71.43, 7.5],
+["C", 9, "Jely Ananta Karena", "11 C", 61, 78, 52.63, 84, 65.71, 3],
 ["C", 10, "Keisya Faiha Andzalna", "11 C", 83, 0, 86.84, 0, 82.86, 3.5],
 ["C", 11, "Khansa Khairina Uzma", "11 C", 83, 0, 97.37, 0, 94.29, 26.5],
 ["C", 12, "Labibah Mufida Hamid", "11 C", 75, 0, 81.58, 0, 88.57, 5],
 ["C", 13, "M. Pijar Rakha Farant", "11 C", 75, 0, 81.58, 0, 91.43, 16],
 ["C", 14, "Muhammad Athir Rizqullah Arrazy", "11 C", 61, 0, 81.58, 0, 74.29, 22],
-["C", 15, "Muhammad Sahril Adilla", "11 C", 56, 0, 71.05, 0, 74.29, 12],
+["C", 15, "Muhammad Sahril Adilla", "11 C", 56, 83, 71.05, 0, 74.29, 12],
 ["C", 16, "Nashwa Alikha Krisanti", "11 C", 75, 0, 81.58, 0, 74.29, 2.5],
 ["C", 17, "Nayla Syarifa Herlisto", "11 C", 67, 0, 86.84, 0, 85.71, 1],
 ["C", 18, "Roid Nawwar Khalish", "11 C", 72, 0, 97.37, 0, 94.29, 5],
@@ -219,28 +219,86 @@ const D=RAW.map(([grp,n,nama,kelas,phb1,rem1Raw,phb2,rem2Raw,asas,kuisRaw],id)=>
   const kuisUsed=rnd2(kuisUsed1+kuisUsed2);
   const kuisSisa=sisa;
 
-  // LANGKAH 2: Remidi menjadi langkah kedua hanya jika PHB sudah diikuti (> 0) dan setelah simulasi kuis masih < 76
+  // LANGKAH 2: Remidi menjadi langkah kedua (standar maks. 76; dilonggarkan seperlunya bila Rapor masih < 76)
   const rem1Needed=(p1AfterKuis!==null&&p1AfterKuis>0&&p1AfterKuis<REM_CAP);
   const rem1Applied=(rem1Needed&&rem1>0&&rem1>p1AfterKuis);
-  const p1Eff=p1AfterKuis===null?null:(rem1Applied?rem1:p1AfterKuis);
+  let rem1CapEff=REM_CAP;
+  let p1Eff=p1AfterKuis===null?null:(rem1Applied?rem1:p1AfterKuis);
 
   const rem2Needed=(p2AfterKuis!==null&&p2AfterKuis>0&&p2AfterKuis<REM_CAP);
   const rem2Applied=(rem2Needed&&rem2>0&&rem2>p2AfterKuis);
-  const p2Eff=p2AfterKuis===null?null:(rem2Applied?rem2:p2AfterKuis);
+  let rem2CapEff=REM_CAP;
+  let p2Eff=p2AfterKuis===null?null:(rem2Applied?rem2:p2AfterKuis);
 
-  // Rata-rata Nilai Harian Akhir (70%) & Nilai Rapor (70% Harian + 30% ASAS)
-  const harianItems=[p1Eff,p2Eff].filter(x=>x!==null);
-  const nh=harianItems.length?rnd2(harianItems.reduce((a,b)=>a+b,0)/harianItems.length):null;
-  const raporRaw=(nh!==null&&asas!==null)?rnd2(nh*W_HARIAN+asas*W_ASAS):null;
-  const rapor=raporRaw!==null?Math.round(raporRaw):0;
+  const calcRapor=(v1,v2)=>{
+    const items=[v1,v2].filter(x=>x!==null);
+    const h=items.length?rnd2(items.reduce((a,b)=>a+b,0)/items.length):null;
+    const raw=(h!==null&&asas!==null)?rnd2(h*W_HARIAN+asas*W_ASAS):null;
+    return{nh:h,raporRaw:raw,rapor:raw!==null?Math.round(raw):0};
+  };
+
+  let cur=calcRapor(p1Eff,p2Eff);
+  let remBoosted=false;
+
+  // Jika Rapor masih < 76 dan murid punya nilai remidi asli > 76, naikkan batas remidi seperlunya hingga Rapor = 76
+  if(cur.rapor<MIN&&asas!==null&&asas>0){
+    if(rem1Applied&&rem1Raw>REM_CAP){
+      const maxR1=Math.floor(rem1Raw);
+      for(let cand=REM_CAP+1;cand<=maxR1;cand++){
+        const test=calcRapor(cand,p2Eff);
+        if(test.rapor>=MIN){
+          rem1CapEff=cand;
+          p1Eff=cand;
+          cur=test;
+          remBoosted=true;
+          break;
+        }
+      }
+      if(!remBoosted&&rem1Raw>maxR1){
+        const test=calcRapor(rem1Raw,p2Eff);
+        if(test.rapor>=MIN){
+          rem1CapEff=rem1Raw;
+          p1Eff=rem1Raw;
+          cur=test;
+          remBoosted=true;
+        }
+      }
+    }
+    if(cur.rapor<MIN&&rem2Applied&&rem2Raw>REM_CAP){
+      const maxR2=Math.floor(rem2Raw);
+      for(let cand=REM_CAP+1;cand<=maxR2;cand++){
+        const test=calcRapor(p1Eff,cand);
+        if(test.rapor>=MIN){
+          rem2CapEff=cand;
+          p2Eff=cand;
+          cur=test;
+          remBoosted=true;
+          break;
+        }
+      }
+      if(!remBoosted&&rem2Raw>maxR2){
+        const test=calcRapor(p1Eff,rem2Raw);
+        if(test.rapor>=MIN){
+          rem2CapEff=rem2Raw;
+          p2Eff=rem2Raw;
+          cur=test;
+          remBoosted=true;
+        }
+      }
+    }
+  }
+
+  const nh=cur.nh;
+  const raporRaw=cur.raporRaw;
+  const rapor=cur.rapor;
   const hasMissingExam=(phb1===0||phb2===0||asas===0);
   const helpedByKuis=(kuisUsed>0);
   const helpedByRem=(rem1Applied||rem2Applied);
 
   return{
     id,grp,kelas,n,nama,
-    phb1,kuisUsed1,p1AfterKuis,rem1,rem1Raw,rem1Needed,rem1Applied,p1Eff,
-    phb2,kuisUsed2,p2AfterKuis,rem2,rem2Raw,rem2Needed,rem2Applied,p2Eff,
+    phb1,kuisUsed1,p1AfterKuis,rem1:p1Eff&&rem1Applied?p1Eff:rem1,rem1Raw,rem1CapEff,rem1Needed,rem1Applied,p1Eff,
+    phb2,kuisUsed2,p2AfterKuis,rem2:p2Eff&&rem2Applied?p2Eff:rem2,rem2Raw,rem2CapEff,rem2Needed,rem2Applied,p2Eff,remBoosted,
     kuisRaw:kuisRaw||0,kuis,kuisCapped,kuisUsed,kuisSisa,nh,asas,raporRaw,rapor,
     hasMissingExam,helpedByKuis,helpedByRem
   };
@@ -491,14 +549,14 @@ function view(){
 
 function fmtRemCell(val,raw){
   if(!val||val<=0)return"–";
-  return raw>REM_CAP?`${fmt(val)} <span class="cap-note">(leger ${fmt(raw)})</span>`:fmt(val);
+  return raw>val?`${fmt(val)} <span class="cap-note">(leger ${fmt(raw)})</span>`:fmt(val);
 }
 
 function fmtPhbRekap(murni,kuisU,remApp,remVal,remRaw,eff){
   if(murni===0&&eff===0)return`<span class="cap-note">0 (blm PHB)</span>`;
   const tags=[];
   if(kuisU>0)tags.push(`+${fmt(kuisU)} kuis`);
-  if(remApp)tags.push(`remidi${remRaw>REM_CAP?` leger ${fmt(remRaw)}`:""}`);
+  if(remApp)tags.push(`remidi${remRaw>eff?` leger ${fmt(remRaw)}`:""}`);
   return tags.length?`${fmt(eff)} <span class="cap-note">(${tags.join(", ")})</span>`:fmt(eff);
 }
 
@@ -576,12 +634,12 @@ function detail(){
   const el=$("detail"),d=D.find(x=>x.id===sel);
   if(!d){el.className="";el.innerHTML="";return}
   const m=metric(d);
-  const p1Disp=`${fmt(d.p1Eff)} (murni ${fmt(d.phb1)}${d.kuisUsed1>0?` + ${fmt(d.kuisUsed1)} kuis → ${fmt(d.p1AfterKuis)}`:""}${d.rem1Applied?` → remidi ${d.rem1Raw>REM_CAP?`${fmt(d.rem1)} dari ${fmt(d.rem1Raw)}`:fmt(d.rem1)}`:""})`;
-  const p2Disp=d.phb2===0?`0 (Belum mengikuti PHB 2)`:`${fmt(d.p2Eff)} (murni ${fmt(d.phb2)}${d.kuisUsed2>0?` + ${fmt(d.kuisUsed2)} kuis → ${fmt(d.p2AfterKuis)}`:""}${d.rem2Applied?` → remidi ${d.rem2Raw>REM_CAP?`${fmt(d.rem2)} dari ${fmt(d.rem2Raw)}`:fmt(d.rem2)}`:""})`;
+  const p1Disp=`${fmt(d.p1Eff)} (murni ${fmt(d.phb1)}${d.kuisUsed1>0?` + ${fmt(d.kuisUsed1)} kuis → ${fmt(d.p1AfterKuis)}`:""}${d.rem1Applied?` → remidi ${d.rem1Raw>d.p1Eff?`${fmt(d.p1Eff)} dari ${fmt(d.rem1Raw)}`:fmt(d.p1Eff)}`:""})`;
+  const p2Disp=d.phb2===0?`0 (Belum mengikuti PHB 2)`:`${fmt(d.p2Eff)} (murni ${fmt(d.phb2)}${d.kuisUsed2>0?` + ${fmt(d.kuisUsed2)} kuis → ${fmt(d.p2AfterKuis)}`:""}${d.rem2Applied?` → remidi ${d.rem2Raw>d.p2Eff?`${fmt(d.p2Eff)} dari ${fmt(d.rem2Raw)}`:fmt(d.p2Eff)}`:""})`;
   const kuisDisp=`${fmt(d.kuis)}${d.kuisCapped?`* (mentah ${fmt(d.kuisRaw)})`:""} poin (PHB 1: −${fmt(d.kuisUsed1)}, PHB 2: −${fmt(d.kuisUsed2)}, sisa ${fmt(d.kuisSisa)})`;
   const unattemptedPhb=[d.phb1===0?"PHB 1":null,d.phb2===0?"PHB 2":null].filter(Boolean);
   const unattemptedNote=unattemptedPhb.length?` Karena siswa belum mengikuti <b>${unattemptedPhb.join(" &amp; ")}</b>, poin kuis tidak dimasukkan ke komponen tersebut dan tetap utuh disimpan.`:"";
-  const stepNote=`<b>Langkah 1 (Kuis):</b> ${d.kuisUsed>0?`Terpakai <b>${fmt(d.kuisUsed)}</b> poin (PHB 1: +${fmt(d.kuisUsed1)}, PHB 2: +${fmt(d.kuisUsed2)}), sisa <b>${fmt(d.kuisSisa)}</b> poin.`:"Tidak terpakai (sisa "+fmt(d.kuisSisa)+" poin)."}`+unattemptedNote+` <b>Langkah 2 (Remidi):</b> ${d.helpedByRem?`Diterapkan karena setelah kuis masih &lt; 76 (PHB 1 akhir: <b>${fmt(d.p1Eff)}</b>, PHB 2 akhir: <b>${fmt(d.p2Eff)}</b>).`:"Tidak diperlukan / belum ada nilai remidi."} `;
+  const stepNote=`<b>Langkah 1 (Kuis):</b> ${d.kuisUsed>0?`Terpakai <b>${fmt(d.kuisUsed)}</b> poin (PHB 1: +${fmt(d.kuisUsed1)}, PHB 2: +${fmt(d.kuisUsed2)}), sisa <b>${fmt(d.kuisSisa)}</b> poin.`:"Tidak terpakai (sisa "+fmt(d.kuisSisa)+" poin)."}`+unattemptedNote+` <b>Langkah 2 (Remidi):</b> ${d.helpedByRem?`Diterapkan karena setelah kuis masih &lt; 76 (PHB 1 akhir: <b>${fmt(d.p1Eff)}</b>, PHB 2 akhir: <b>${fmt(d.p2Eff)}</b>${d.remBoosted?`; batas remidi dilonggarkan seperlunya agar Rapor mencapai <b>76</b>`:""}).`:"Tidak diperlukan / belum ada nilai remidi."} `;
   const calcLine=`Perhitungan Rapor: (70% × ${fmt(d.nh)}) + (30% × ${fmt(d.asas)}) = ${fmt(d.nh*W_HARIAN)} + ${fmt(d.asas*W_ASAS)} = <b>${fmt(d.raporRaw)}</b> → <b>${d.rapor}</b>${d.hasMissingExam?" (sementara)":""}.`;
   el.className="open";
   el.innerHTML=`<h2>${d.nama.toUpperCase()} · ${d.kelas} · ABSEN ${d.n}</h2>
