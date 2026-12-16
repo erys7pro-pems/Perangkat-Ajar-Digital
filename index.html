@@ -649,6 +649,33 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .tl-tagsug .tl-evtags{margin-top:6px;}
 .tl-tagsug-lab{margin-top:8px;}
 .tg-tl{padding:3px 10px;font-size:11px;margin-left:10px;}
+/* Kutipan */
+.kq-wrap{max-width:860px;margin:0 auto;}
+.kq-bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;}
+.kq-note{flex:1;min-width:240px;font-size:13px;line-height:1.5;color:var(--muted);}
+.kq-modes{display:flex;gap:6px;}
+.kq-modes .btn{padding:6px 12px;font-size:12.5px;}
+.kq-modes .btn.on{border-color:var(--cyan);color:var(--cyan);}
+.kq-card{position:relative;min-height:260px;padding:30px 38px 24px;border:1px solid var(--line);border-left:3px solid var(--cyan);background:var(--panel);cursor:pointer;outline:none;display:flex;flex-direction:column;gap:16px;transition:opacity .22s ease,transform .22s ease,border-color .15s;}
+.kq-card:hover,.kq-card:focus-visible{border-color:var(--cyan);}
+.kq-card.out{opacity:0;transform:translateY(8px);}
+.kq-card.in{animation:kqIn .3s ease;}
+@keyframes kqIn{from{opacity:0;transform:translateY(-8px);}to{opacity:1;transform:none;}}
+.kq-mark{font:700 64px/0.5 Georgia,serif;color:var(--cyan);opacity:.55;height:26px;}
+.kq-text{font-size:19px;line-height:1.75;color:var(--text);white-space:pre-line;overflow-wrap:anywhere;}
+.kq-src{font-size:13.5px;line-height:1.6;color:var(--muted);}
+.kq-src b{color:var(--text);font-size:15px;}
+.kq-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.kq-when,.kq-near{font-size:12px;border:1px solid var(--line);padding:2px 10px;border-radius:999px;color:var(--muted);}
+.kq-when{color:var(--cyan);border-color:var(--cyan-dim);}
+.kq-acts{margin-top:auto;}
+.kq-acts .btn{padding:6px 12px;font-size:12.5px;}
+.kq-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;}
+.kq-count{font-size:13px;color:var(--text);}
+.kq-hint{flex:1;font-size:12.5px;color:var(--muted);}
+.kq-empty{border:1px dashed var(--line);padding:28px;color:var(--muted);font-size:14px;line-height:1.6;text-align:center;}
+@media(max-width:600px){.kq-card{padding:22px 20px 18px;}.kq-text{font-size:17px;}}
+@media (prefers-reduced-motion:reduce){.kq-card,.kq-card.in{transition:none;animation:none;}}
 /* Peta dunia */
 .mp-wrap{max-width:1400px;margin:0 auto;--mp-sea:color-mix(in srgb,var(--cyan) 12%,var(--panel));--mp-land:color-mix(in srgb,var(--text) 13%,var(--panel));--mp-coast:color-mix(in srgb,var(--text) 38%,var(--panel));--mp-bord:color-mix(in srgb,var(--text) 22%,var(--panel));}
 .mp-bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:10px;}
@@ -1388,7 +1415,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     var panelsHtml = panels.length ? panels.map(panelHtml).join('') : (!g && !hasApi() ? '<div class="empty">BELUM TERHUBUNG KE MAINFRAME<br>Klik "HUBUNGKAN MAINFRAME" di kanan atas, lalu tempel URL yang diberikan gurumu.</div>' : '<div class="empty">TIDAK ADA PANEL TERDETEKSI'+(g?'<br>Klik "+ TAMBAH PANEL" untuk memulai':'')+'</div>');
     var gsFocus = (document.activeElement && document.activeElement.id==='global-search') ? [document.activeElement.selectionStart, document.activeElement.selectionEnd] : null;
     if((view==='timeline' || view==='alur') && !isGuru()) view = 'panel';
-    var calMode = (view==='kalender'), tlMode = (view==='timeline'), alurMode = (view==='alur'), petaMode = (view==='peta');
+    var calMode = (view==='kalender'), tlMode = (view==='timeline'), alurMode = (view==='alur'), petaMode = (view==='peta'), kqMode = (view==='kutipan');
     app.innerHTML =
       '<header>'+
         '<div class="title-row">'+
@@ -1419,10 +1446,10 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
             '</div>'+
           '</div>'+
         '</div>'+
-        '<div class="view-switch"><button class="vs-btn'+(calMode||tlMode||alurMode||petaMode?'':' active')+'" data-view="panel" title="Tampilan menu, panel, dan sub-panel">\u25a6 PANEL</button><button class="vs-btn'+(calMode?' active':'')+'" data-view="kalender" title="Tampilan kalender pengumuman">\u25a4 KALENDER</button><button class="vs-btn'+(petaMode?' active':'')+'" data-view="peta" title="Peta dunia: informasi yang terhubung ke lokasi">\u25a9 PETA</button>'+(g?'<button class="vs-btn'+(tlMode?' active':'')+'" data-view="timeline" title="Garis waktu (khusus guru)">\u25a5 GARIS WAKTU</button><button class="vs-btn'+(alurMode?' active':'')+'" data-view="alur" title="Alur: urutan sub-panel untuk menelusuri topik (khusus guru)">\u25a7 ALUR</button>':'')+'</div>'+
-        (calMode||tlMode||alurMode||petaMode?'':'<div class="menu-wrap"><div class="menu-row">'+menusHtml+(g?'<button id="add-menu-btn" data-addmenu>+ MENU</button>':'')+'</div><button class="menu-more" id="menu-more-btn" title="Lihat semua menu">\u2630 MENU</button></div>')+
+        '<div class="view-switch"><button class="vs-btn'+(calMode||tlMode||alurMode||petaMode||kqMode?'':' active')+'" data-view="panel" title="Tampilan menu, panel, dan sub-panel">\u25a6 PANEL</button><button class="vs-btn'+(calMode?' active':'')+'" data-view="kalender" title="Tampilan kalender pengumuman">\u25a4 KALENDER</button><button class="vs-btn'+(petaMode?' active':'')+'" data-view="peta" title="Peta dunia: informasi yang terhubung ke lokasi">\u25a9 PETA</button>'+(g?'<button class="vs-btn'+(tlMode?' active':'')+'" data-view="timeline" title="Garis waktu (khusus guru)">\u25a5 GARIS WAKTU</button><button class="vs-btn'+(alurMode?' active':'')+'" data-view="alur" title="Alur: urutan sub-panel untuk menelusuri topik (khusus guru)">\u25a7 ALUR</button>':'')+'<button class="vs-btn'+(kqMode?' active':'')+'" data-view="kutipan" title="Kutipan deskripsi sub-panel untuk bacaan rutin sekilas">\u25a8 KUTIPAN</button></div>'+
+        (calMode||tlMode||alurMode||petaMode||kqMode?'':'<div class="menu-wrap"><div class="menu-row">'+menusHtml+(g?'<button id="add-menu-btn" data-addmenu>+ MENU</button>':'')+'</div><button class="menu-more" id="menu-more-btn" title="Lihat semua menu">\u2630 MENU</button></div>')+
       '</header>'+
-      '<main>'+(petaMode?mapViewHtml():alurMode?alurViewHtml():tlMode?timelineHtml():calMode?calendarHtml():(
+      '<main>'+(kqMode?kutipanViewHtml():petaMode?mapViewHtml():alurMode?alurViewHtml():tlMode?timelineHtml():calMode?calendarHtml():(
         updateFeedHtml()+
         (g?'<div class="vis-legend"><span class="vis-tri"></span>Biru: murid (petugas ikut lihat)<span class="vis-tri staff"></span>Ungu: khusus petugas<span class="vis-tri teacher"></span>Kuning: hanya guru<span>· Klik segitiga untuk gonta-ganti akses. Menu/panel kuning menyembunyikan dari murid & petugas; ungu menyembunyikan dari murid saja. · Seret tab menu (atau pakai panah ◀ ▶ di menu aktif) untuk mengatur urutan.</span></div>':'')+
         (g?'<div class="panel-toolbar"><button class="add-panel-btn" data-addpanel>+ TAMBAH PANEL</button>'+layoutButtonHtml()+'</div>':'')+
@@ -1471,6 +1498,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     updateCmpTray();
     if(tlMode) wireTimeline();
     if(petaMode) wireMap();
+    if(kqMode) wireKutipan();
     if(alurMode) wireAlurView();
     var lyb = app.querySelector('[data-layout]'); if(lyb) lyb.addEventListener('click', function(){ layoutModal(); });
     app.querySelectorAll('[data-viewsubs]').forEach(function(el){
@@ -1806,7 +1834,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
   // ---- Tampilan kedua: Kalender. Pengumuman yang punya batas waktu otomatis tampil pada tanggalnya ----
   var VIEW_KEY = 'papan-panel-view';
   var view = 'panel';
-  try{ var sv = localStorage.getItem(VIEW_KEY); if(sv==='kalender' || sv==='timeline' || sv==='alur' || sv==='peta') view = sv; }catch(e){}
+  try{ var sv = localStorage.getItem(VIEW_KEY); if(sv==='kalender' || sv==='timeline' || sv==='alur' || sv==='peta' || sv==='kutipan') view = sv; }catch(e){}
   var calToday0 = new Date(), calY = calToday0.getFullYear(), calM = calToday0.getMonth(), calSel = null;
   var CAL_MONTHS = ['JANUARI','FEBRUARI','MARET','APRIL','MEI','JUNI','JULI','AGUSTUS','SEPTEMBER','OKTOBER','NOVEMBER','DESEMBER'];
   var CAL_DOW = ['SEN','SEL','RAB','KAM','JUM','SAB','MIN'];
@@ -2595,6 +2623,109 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     stage.addEventListener('keydown', function(e){
       var pin = e.target.closest ? e.target.closest('.mp-pin') : null;
       if(pin && (e.key==='Enter' || e.key===' ')){ e.preventDefault(); mpSelect(pin.getAttribute('data-key'), false); }
+    });
+  }
+
+  // ================= KUTIPAN: deskripsi sub-panel sebagai bacaan rutin sekilas (repetisi). Diurutkan menurut kedekatan "hari jadi" sub-panel (tanggal & bulan pembuatan, tiap tahun) dengan hari ini =================
+  var KQ_NEAR = 21, KQ_MAX = 380;
+  var kq = {mode:'near', i:0, cur:null}, kqBusy = false;
+  function kqToday(){ var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function kqIso(ts){ var d = new Date(ts); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+  function kqOffset(ts, today){ // selisih hari bertanda antara hari jadi (tanggal-bulan pembuatan) terdekat dan hari ini; negatif = sudah lewat
+    var c = new Date(ts), best = null, y;
+    for(y = today.getFullYear()-1; y <= today.getFullYear()+1; y++){
+      var d = Math.round((new Date(y, c.getMonth(), c.getDate()) - today)/864e5);
+      if(best===null || Math.abs(d)<Math.abs(best)) best = d;
+    }
+    return best;
+  }
+  function kqHash(s){ var h = 0, i; for(i = 0; i<s.length; i++) h = (h*31+s.charCodeAt(i))|0; return Math.abs(h); }
+  function kqPlain(t){
+    return String(t||'').replace(/\r/g, '').split(/\n\s*\n/).map(function(p){ return p.replace(/\s+/g, ' ').trim(); }).filter(Boolean).join('\n\n');
+  }
+  function kqExcerpt(t){ // potong di akhir kalimat bila memungkinkan, kalau tidak di batas kata
+    if(t.length<=KQ_MAX) return t;
+    var cut = t.slice(0, KQ_MAX), m = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '), cut.lastIndexOf('\n'));
+    if(m > KQ_MAX*0.55) return cut.slice(0, m+1).trim()+' \u2026';
+    var sp = cut.lastIndexOf(' ');
+    return (sp>0 ? cut.slice(0, sp) : cut).replace(/[,;:\-\s]+$/, '')+' \u2026';
+  }
+  function kqBuild(){
+    var today = kqToday(), key = today.toDateString(), all = [];
+    mpItems().forEach(function(e){
+      if(e.k!=='s') return;
+      var text = kqPlain(e.s.subtitle); if(!text) return;
+      var ts = e.s.newAt || e.p.newAt || e.p.createdAt || 0, off = ts ? kqOffset(ts, today) : null;
+      all.push({e:e, text:text, ts:ts, off:off, d:(off===null ? 9999 : Math.abs(off)), yrs:(ts ? today.getFullYear()-new Date(ts).getFullYear() : null), h:kqHash(e.s.id+key)});
+    });
+    all.sort(function(a, b){ return a.d-b.d || a.h-b.h; }); // terdekat dulu; yang sama dekat diacak per hari
+    return {all:all, near:all.filter(function(x){ return x.d<=KQ_NEAR; })};
+  }
+  function kutipanViewHtml(){
+    return '<div class="kq-wrap"><div class="kq-bar"><div class="kq-note" id="kq-note"></div><div class="kq-modes" id="kq-modes"></div></div>'+
+      '<div class="kq-stage" id="kq-stage"></div><div class="kq-foot" id="kq-foot"></div></div>';
+  }
+  function kqCardHtml(it, animate){
+    var e = it.e, tags = mpTagsOf(e), when;
+    if(!it.ts) when = 'Tanggal pembuatan tidak diketahui';
+    else when = 'Dibuat '+formatDate(kqIso(it.ts))+' \u00b7 '+(it.yrs>0 ? it.yrs+' tahun lalu' : 'tahun ini');
+    var near = it.off===null ? '' : it.off===0 ? 'Hari jadi sub-panel ini jatuh hari ini' : 'Hari jadi sub-panel ini '+Math.abs(it.off)+' hari '+(it.off<0 ? 'lalu' : 'lagi');
+    return '<article class="kq-card'+(animate?' in':'')+'" id="kq-card" role="button" tabindex="0" aria-label="Kutipan. Klik untuk menampilkan kutipan berikutnya">'+
+      '<div class="kq-mark" aria-hidden="true">\u201c</div>'+
+      '<div class="kq-text">'+esc(kqExcerpt(it.text))+'</div>'+
+      '<div class="kq-src"><b>'+esc(e.s.title)+'</b><br>'+esc(e.m.name)+' \u203a '+esc(e.p.title)+'</div>'+
+      '<div class="kq-meta"><span class="kq-when">'+esc(when)+'</span>'+(near ? '<span class="kq-near">'+esc(near)+'</span>' : '')+
+        tags.map(function(t){ return '<span class="mp-tg">#'+esc(t)+'</span>'; }).join('')+'</div>'+
+      '<div class="kq-acts"><button class="btn" data-kqopen>Buka sub-panel</button></div></article>';
+  }
+  function kqPaint(animate){
+    var stage = document.getElementById('kq-stage'); if(!stage) return;
+    var B = kqBuild(), list = kq.mode==='near' ? B.near : B.all, fallback = false, today = kqToday();
+    if(kq.mode==='near' && !list.length && B.all.length){ list = B.all; fallback = true; }
+    document.getElementById('kq-modes').innerHTML = [['near', 'Dekat tanggal ini'], ['all', 'Semua']].map(function(m){
+      return '<button class="btn'+(kq.mode===m[0] ? ' on' : '')+'" data-kqmode="'+m[0]+'">'+m[1]+'</button>';
+    }).join('');
+    var note = 'Hari ini '+formatDate(kqIso(today.getTime()))+'. ';
+    note += kq.mode==='all' ? 'Semua kutipan, dari yang paling dekat dengan tanggal hari ini.' :
+      fallback ? 'Belum ada sub-panel yang dibuat pada sekitar tanggal ini (\u00b1'+KQ_NEAR+' hari), jadi yang terdekat ditampilkan.' :
+      'Kutipan dari sub-panel yang dibuat pada sekitar tanggal ini setiap tahun (\u00b1'+KQ_NEAR+' hari).';
+    document.getElementById('kq-note').textContent = note;
+    var foot = document.getElementById('kq-foot');
+    if(!list.length){
+      kq.cur = null;
+      stage.innerHTML = '<div class="kq-empty">Belum ada sub-panel yang punya deskripsi untuk dikutip. Isi kolom keterangan pada sub-panel agar muncul di sini.</div>';
+      foot.innerHTML = '';
+      return;
+    }
+    kq.i = ((kq.i % list.length) + list.length) % list.length;
+    kq.cur = list[kq.i];
+    stage.innerHTML = kqCardHtml(kq.cur, animate);
+    foot.innerHTML = '<span class="kq-count">'+(kq.i+1)+' / '+list.length+'</span>'+
+      (list.length>1 ? '<span class="kq-hint">Klik kutipan untuk membaca yang lain</span><button class="btn" data-kqnext>Berikutnya \u203a</button>' : '<span class="kq-hint">Hanya ada satu kutipan.</span>');
+  }
+  function kqAdvance(){
+    var card = document.getElementById('kq-card');
+    if(kqBusy || !card) return;
+    var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    kqBusy = true; card.classList.add('out');
+    setTimeout(function(){ kq.i++; kqPaint(!calm); kqBusy = false; }, calm ? 0 : 220);
+  }
+  function wireKutipan(){
+    var stage = document.getElementById('kq-stage'); if(!stage) return;
+    kqBusy = false;
+    kqPaint(false);
+    stage.addEventListener('click', function(ev){
+      if(ev.target.closest('[data-kqopen]')){ if(kq.cur) mpOpenItem(kq.cur.e); return; }
+      if(ev.target.closest('a, button')) return;
+      kqAdvance();
+    });
+    stage.addEventListener('keydown', function(ev){
+      if((ev.key==='Enter' || ev.key===' ') && ev.target.id==='kq-card'){ ev.preventDefault(); kqAdvance(); }
+    });
+    document.getElementById('kq-foot').addEventListener('click', function(ev){ if(ev.target.closest('[data-kqnext]')) kqAdvance(); });
+    document.getElementById('kq-modes').addEventListener('click', function(ev){
+      var b = ev.target.closest('[data-kqmode]'); if(!b) return;
+      kq.mode = b.getAttribute('data-kqmode'); kq.i = 0; kqPaint(true);
     });
   }
 
