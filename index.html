@@ -718,6 +718,21 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .pc-li .btn{padding:4px 10px;font-size:12px;}
 .pc-sugl{font-size:12px;color:var(--muted);margin-top:8px;}
 .pc-sugc{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+/* Isian harga di form sub-panel */
+.pc-form{margin-top:16px;padding-top:12px;border-top:1px solid var(--line);}
+.pc-form-h{font-size:10.5px;letter-spacing:.06em;color:var(--muted);font-family:'Orbitron',sans-serif;text-transform:uppercase;margin-bottom:8px;}
+.pc-form-h span{margin-left:8px;text-transform:none;letter-spacing:0;font-family:inherit;font-size:12px;}
+.pc-form-rows{display:flex;flex-direction:column;gap:8px;}
+.pc-fr{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;border:1px solid var(--line);}
+.pc-fr [data-k="l"]{grid-column:1 / 3;}
+.pc-fr .icon-btn{justify-self:end;align-self:center;}
+.pc-fr input{min-width:0;padding:7px 8px;}
+.pc-form-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:8px;}
+.pc-form-foot .btn{padding:6px 12px;font-size:12.5px;}
+.pc-form-err{font-size:12.5px;color:var(--red);}
+.pc-form .pc-sugl{margin:0 0 6px;}
+.pc-form-sug{margin-bottom:8px;}
+.pc-form-sug:empty{display:none;}
 /* Kutipan */
 .kq-wrap{max-width:860px;margin:0 auto;}
 .kq-bar{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center;margin-bottom:14px;}
@@ -2605,6 +2620,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     return '<button class="ib tlb mapb" data-mapsrc="p" data-mapid="'+id+'" data-mappid="" data-tip="Peta'+(n?' ('+n+')':'')+': '+tip.toLowerCase()+'" aria-label="Peta">'+IB_MAP+(n?'<span class="ib-n">'+n+'</span>':'')+'</button>';
   }
   function wireMapSrc(root){
+    wirePriceSrc(root);
     root.querySelectorAll('[data-mapsrc]').forEach(function(b){ b.addEventListener('click', function(ev){
       ev.stopPropagation();
       var k = b.getAttribute('data-mapsrc'), id = b.getAttribute('data-mapid'), pid = b.getAttribute('data-mappid');
@@ -2801,6 +2817,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 
   // ================= HARGA: membandingkan biaya / harga / nilai yang tersimpan di panel & sub-panel. Data ada di item itu sendiri: item.cost = [{id, l:'Tiket masuk', v:150000, u:'Rp', g:'Wisata'}] =================
   var PC_MAX = 8, PC_PREFIX = ['rp', 'idr', 'usd', 'sgd', 'myr', 'aud', 'eur', 'rm', '$', '\u20ac', '\u00a3', '\u00a5'];
+  var PC_STOP = ['dan', 'atau', 'serta', 'sebesar', 'sekitar', 'seharga', 'senilai', 'yaitu', 'adalah', 'per', 'untuk', 'dengan', 'termasuk', 'sudah', 'hanya', 'mulai', 'dari', 'ke', 'di', 'yang', 'sebanyak', 'biaya', 'harga'];
   var pc = {unit:null, view:'dot', log:false, stats:true, sort:'asc', q:'', tags:[], sel:{}};
 
   function cleanCost(o){ // rapikan data dari server/lokal: hanya angka valid, maksimal PC_MAX per item
@@ -2853,7 +2870,14 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     function add(mm, vstr, mult, unit){
       var v = pcNum(String(vstr).replace(/[.,]$/, '')); if(!isFinite(v)) return;
       v *= mult; var key = unit+'|'+v; if(seen[key] || out.length>=8) return; seen[key] = 1;
-      var ctx = text.slice(Math.max(0, mm.index-40), mm.index).replace(/[^a-zA-Z0-9\u00C0-\u024F\s]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(-4).join(' ');
+      var before = text.slice(Math.max(0, mm.index-60), mm.index), am = /(?:(?:rp\.?|idr|usd)\s*|\$\s*)\d[\d.,]*(?:\s*(?:juta|jt|ribu|rb|miliar|milyar)\b)?|\d+(?:[.,]\d+)?\s*%/gi, am1, lastEnd = 0;
+      while((am1 = am.exec(before))) lastEnd = am1.index+am1[0].length; // mulai setelah nominal sebelumnya
+      before = before.slice(lastEnd);
+      var cut = Math.max(before.lastIndexOf('. '), before.lastIndexOf('; '), before.lastIndexOf('! '), before.lastIndexOf('? '), before.lastIndexOf(', '), before.lastIndexOf(': '));
+      if(cut>=0) before = before.slice(cut+2); // ambil hanya klausa tepat sebelum nominal
+      var words = before.replace(/\b(?:rp|idr|usd)\b\.?/gi, ' ').replace(/[\d.,]+/g, ' ').replace(/[^a-zA-Z\u00C0-\u024F\s]+/g, ' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+      while(words.length && PC_STOP.indexOf(words[0].toLowerCase())>=0) words.shift();
+      var ctx = words.slice(-4).join(' ');
       out.push({raw:mm[0].trim(), v:v, u:unit, ctx:ctx});
     }
     var r1 = /(?:rp\.?|idr)\s*(\d[\d.,]*)(?:\s*(juta|jt|ribu|rb|miliar|milyar)\b)?/gi;
@@ -3151,6 +3175,101 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       var b = (ev.key==='Enter' || ev.key===' ') && ev.target.closest ? ev.target.closest('[data-pcid]') : null;
       if(b){ ev.preventDefault(); toggle(b.getAttribute('data-pcid')); }
     });
+  }
+
+  // ---- Isian harga di dalam form sub-panel: tersimpan di sub.cost dan langsung muncul di tab HARGA ----
+  function pcFormAttach(ov, existing){
+    var rows = (existing||[]).map(function(c){ return {id:c.id, l:c.l, v:String(c.v), u:c.u, g:c.g || ''}; });
+    var units = {Rp:1, USD:1, '%':1}, groups = {};
+    pcAll().forEach(function(p){ units[p.u] = 1; if(p.g) groups[p.g] = 1; });
+    var host = document.createElement('div'); host.className = 'pc-form';
+    host.innerHTML = '<div class="pc-form-h">Harga / biaya / nilai <span>opsional, ikut tampil di tab HARGA</span></div>'+
+      '<div class="pc-form-sug" data-pfsug></div><div class="pc-form-rows" data-pfrows></div>'+
+      '<div class="pc-form-foot"><button type="button" class="btn" data-pfadd>+ Tambah harga</button><span class="pc-form-err" data-pferr></span></div>'+
+      '<datalist id="pf-units">'+Object.keys(units).map(function(u){ return '<option value="'+esc(u)+'">'; }).join('')+'</datalist>'+
+      '<datalist id="pf-groups">'+Object.keys(groups).map(function(g){ return '<option value="'+esc(g)+'">'; }).join('')+'</datalist>';
+    var actions = ov.querySelector('.modal-actions'); actions.parentNode.insertBefore(host, actions);
+    var rowsEl = host.querySelector('[data-pfrows]'), sugEl = host.querySelector('[data-pfsug]'), errEl = host.querySelector('[data-pferr]'), addBtn = host.querySelector('[data-pfadd]');
+    var titleEl = ov.querySelector('[data-f="title"]'), subEl = ov.querySelector('[data-f="subtitle"]');
+
+    function drawRows(){
+      rowsEl.innerHTML = rows.map(function(r, i){
+        return '<div class="pc-fr" data-i="'+i+'">'+
+          '<input data-k="l" type="text" maxlength="60" placeholder="Nama (mis. Tiket masuk)" aria-label="Nama harga" value="'+esc(r.l)+'">'+
+          '<button type="button" class="icon-btn" data-pfdel title="Hapus harga ini" aria-label="Hapus harga ini">\u00d7</button>'+
+          '<input data-k="v" type="text" inputmode="decimal" placeholder="Nilai (150000 / 1,5 juta)" aria-label="Nilai" value="'+esc(r.v)+'">'+
+          '<input data-k="u" type="text" maxlength="12" list="pf-units" placeholder="Satuan" aria-label="Satuan" value="'+esc(r.u)+'">'+
+          '<input data-k="g" type="text" maxlength="30" list="pf-groups" placeholder="Kategori (opsional)" aria-label="Kategori" value="'+esc(r.g)+'"></div>';
+      }).join('');
+      rowsEl.querySelectorAll('.pc-fr').forEach(function(el){
+        var i = +el.getAttribute('data-i');
+        el.querySelectorAll('input').forEach(function(inp){
+          inp.addEventListener('input', function(){ rows[i][inp.getAttribute('data-k')] = inp.value; errEl.textContent = ''; drawSug(); });
+          inp.addEventListener('keydown', function(e){ if(e.key==='Enter') e.preventDefault(); e.stopPropagation(); });
+        });
+        el.querySelector('[data-pfdel]').onclick = function(){ rows.splice(i, 1); drawRows(); drawSug(); };
+      });
+      addBtn.style.display = rows.length>=PC_MAX ? 'none' : '';
+    }
+    function drawSug(){ // nominal di judul/deskripsi yang belum jadi baris harga
+      var found = pcDetect((titleEl ? titleEl.value : '')+'. '+(subEl ? subEl.value : '')).filter(function(f){
+        return !rows.some(function(r){ return pcParseValue(r.v)===f.v && String(r.u).trim().toLowerCase()===f.u.toLowerCase(); });
+      });
+      sugEl.innerHTML = found.length && rows.length<PC_MAX ? '<div class="pc-sugl">Nominal di deskripsi \u2014 klik untuk dijadikan harga:</div><div class="pc-sugc">'+found.map(function(f, i){
+        return '<button type="button" class="tl-evtag" data-f="'+i+'">'+esc(f.raw+(f.ctx ? ' \u00b7 '+f.ctx : ''))+'</button>';
+      }).join('')+'</div>' : '';
+      sugEl.querySelectorAll('[data-f]').forEach(function(b){ b.onclick = function(){
+        var f = found[+b.getAttribute('data-f')];
+        rows.push({id:uid(), l:(f.ctx ? f.ctx.charAt(0).toUpperCase()+f.ctx.slice(1) : ''), v:String(f.v), u:f.u, g:''});
+        drawRows(); drawSug();
+      }; });
+    }
+    function collect(){ // -> {list, error}
+      var list = [], error = '';
+      rows.forEach(function(r){
+        var l = String(r.l).trim(), vs = String(r.v).trim();
+        if(!l && !vs) return;
+        if(error) return;
+        if(!vs){ error = 'Isi nilai untuk \u201c'+l+'\u201d, atau hapus barisnya.'; return; }
+        var v = pcParseValue(vs);
+        if(!isFinite(v)){ error = 'Nilai \u201c'+vs+'\u201d belum valid. Contoh: 150000, 1.500.000, atau 1,5 juta.'; return; }
+        list.push({id:r.id, l:l.slice(0, 60), v:v, u:(String(r.u).trim() || 'Rp').slice(0, 12), g:String(r.g).trim().slice(0, 30)});
+      });
+      return {list:list, error:error};
+    }
+    ov.addEventListener('click', function(e){ // tahan tombol Simpan bila ada isian harga yang belum valid
+      if(!e.target.closest || !e.target.closest('[data-save]')) return;
+      var c = collect();
+      if(c.error){ e.stopImmediatePropagation(); e.preventDefault(); errEl.textContent = c.error; }
+    }, true);
+    addBtn.onclick = function(){
+      if(rows.length>=PC_MAX) return;
+      var last = rows.length ? rows[rows.length-1].u : 'Rp';
+      rows.push({id:uid(), l:'', v:'', u:last, g:''});
+      drawRows();
+      var inp = rowsEl.querySelectorAll('.pc-fr:last-child [data-k="l"]')[0]; if(inp) inp.focus();
+    };
+    if(titleEl) titleEl.addEventListener('input', drawSug);
+    if(subEl) subEl.addEventListener('input', drawSug);
+    drawRows(); drawSug();
+    return {get:function(){ return collect().list; }};
+  }
+
+  // ---- Tombol "Harga (n)" pada sub-panel yang punya harga: membuka tab HARGA dengan nilai sub-panel itu terpilih ----
+  function priceBtn(sid, pid){
+    var o = mpObj('s', sid, pid), n = (o && Array.isArray(o.cost)) ? o.cost.length : 0;
+    if(!n) return '';
+    return '<button class="rel-btn tlb-sub mapb" data-pcsrc="'+sid+'" data-pcpid="'+(pid || '')+'" title="Lihat harga sub-panel ini di tab Harga">Harga ('+n+')</button>';
+  }
+  function wirePriceSrc(root){
+    root.querySelectorAll('[data-pcsrc]').forEach(function(b){ b.addEventListener('click', function(ev){
+      ev.stopPropagation();
+      var o = mpObj('s', b.getAttribute('data-pcsrc'), b.getAttribute('data-pcpid'));
+      if(!o || !o.cost || !o.cost.length) return;
+      pc.unit = o.cost[0].u.toLowerCase(); pc.sel = {}; pc.q = ''; pc.tags = [];
+      o.cost.forEach(function(c){ if(c.u.toLowerCase()===pc.unit) pc.sel[c.id] = true; });
+      setView('harga');
+    }); });
   }
 
   // ---- Tag garis waktu: tag milik entri (e.tags) + tag otomatis dari panel/sub-panel yang terhubung (e.src, selalu mengikuti perubahan di sana) ----
@@ -4074,7 +4193,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       return '<div class="sub-card'+(g&&sAcc==='teacher'?' teacher-only':'')+(g&&sAcc==='staff'?' staff-only':'')+'">'+
         '<div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+
         subParasHtml(s.subtitle)+tagsHtml(s)+
-        relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+alurBtn(s.id)+
+        relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+priceBtn(s.id,p.id)+alurBtn(s.id)+
         (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
         subLinkHtml(s)+
       '</div>';
@@ -4522,7 +4641,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
   }
   function addSubModal(panelId){
     if(!isGuru()) return;
-    openModal('SUB-PANEL BARU', null, [
+    var pcf; var ovA = openModal('SUB-PANEL BARU', null, [
       {name:'title', label:'Judul', placeholder:'Judul sub-panel'},
       {name:'subtitle', label:'Sub-judul / detail', type:'textarea', rows:5, placeholder:'Opsional. Enter = paragraf baru; tarik sudut kanan bawah kotak untuk melebarkan.'},
       {name:'linkUrl', label:'Hyperlink (URL)', placeholder:'https://...'},
@@ -4533,9 +4652,10 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       if(!v.title) return;
       var p = state.panels.find(function(p){ return p.id===panelId; });
       if(!p) return;
-      p.subpanels.push({id:uid(), title:v.title, subtitle:v.subtitle, linkUrl:v.linkUrl, linkLabel:v.linkLabel, image:v.image, tags:parseTags(v.tags), newAt:Date.now()});
+      var ns = {id:uid(), title:v.title, subtitle:v.subtitle, linkUrl:v.linkUrl, linkLabel:v.linkLabel, image:v.image, tags:parseTags(v.tags), newAt:Date.now()}, cs = pcf ? pcf.get() : []; if(cs.length) ns.cost = cs; p.subpanels.push(ns);
       save();
     });
+    pcf = pcFormAttach(ovA, []);
   }
   function delSub(subId, panelId){
     if(!isGuru()) return;
@@ -4550,7 +4670,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     if(!p) return;
     var s = p.subpanels.find(function(x){ return x.id===subId; });
     if(!s) return;
-    openModal('EDIT SUB-PANEL', null, [
+    var pcf; var ovE = openModal('EDIT SUB-PANEL', null, [
       {name:'title', label:'Judul', placeholder:'Judul sub-panel', value:s.title},
       {name:'subtitle', label:'Sub-judul / detail', type:'textarea', rows:5, placeholder:'Opsional. Enter = paragraf baru; tarik sudut kanan bawah kotak untuk melebarkan.', value:s.subtitle},
       {name:'linkUrl', label:'Hyperlink (URL)', placeholder:'https://...', value:s.linkUrl},
@@ -4560,9 +4680,11 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     ], function(v){
       if(!v.title) return;
       s.title = v.title; s.subtitle = v.subtitle; s.linkUrl = v.linkUrl; s.linkLabel = v.linkLabel; s.image = v.image; setTags(s, v.tags);
+      var cs = pcf ? pcf.get() : null; if(cs){ if(cs.length) s.cost = cs; else delete s.cost; }
       save();
       if(afterSave) afterSave();
     }, 'SIMPAN PERUBAHAN');
+    pcf = pcFormAttach(ovE, s.cost);
   }
 
   // ---- Pop-up sub-panel (dibuka lewat tombol "LIHAT SUB-PANEL" di tiap panel) ----
@@ -4574,7 +4696,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
         '<div><div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+subParasHtml(s.subtitle)+tagsHtml(s)+'</div>'+
         (g?'<div class="sub-head-right">'+visToggle('sub',s.id,sAcc,p.id)+'<button class="icon-btn" data-editsub="'+s.id+'" title="Edit sub-panel">\u270e</button><button class="icon-btn" data-delsub="'+s.id+'">\u00d7</button></div>':'')+
       '</div>'+
-      relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+alurBtn(s.id)+
+      relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+priceBtn(s.id,p.id)+alurBtn(s.id)+
       (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
       subLinkHtml(s)+
       (g?'<div class="sub-tile-move"><button class="move-btn mv-to" data-movesubto title="Pindahkan ke panel atau menu lain">\u2197 PINDAH</button><button class="move-btn" data-movesub="left\" title="Pindah ke kiri"'+(idx===0?' disabled':'')+'>\u25c0</button><button class="move-btn" data-movesub="right" title="Pindah ke kanan"'+(idx===total-1?' disabled':'')+'>\u25b6</button></div>':'')+
@@ -4646,7 +4768,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     };
     var addBtn = ov.querySelector('[data-addsub-here]');
     if(addBtn) addBtn.onclick = function(){
-      openModal('SUB-PANEL BARU', null, [
+      var pcf; var ovB = openModal('SUB-PANEL BARU', null, [
         {name:'title', label:'Judul', placeholder:'Judul sub-panel'},
         {name:'subtitle', label:'Sub-judul / detail', type:'textarea', rows:5, placeholder:'Opsional. Enter = paragraf baru; tarik sudut kanan bawah kotak untuk melebarkan.'},
         {name:'linkUrl', label:'Hyperlink (URL)', placeholder:'https://...'},
@@ -4657,10 +4779,11 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
         if(!v.title) return;
         var p = state.panels.find(function(x){ return x.id===panelId; });
         if(!p) return;
-        p.subpanels.push({id:uid(), title:v.title, subtitle:v.subtitle, linkUrl:v.linkUrl, linkLabel:v.linkLabel, image:v.image, tags:parseTags(v.tags), newAt:Date.now()});
+        var ns = {id:uid(), title:v.title, subtitle:v.subtitle, linkUrl:v.linkUrl, linkLabel:v.linkLabel, image:v.image, tags:parseTags(v.tags), newAt:Date.now()}, cs = pcf ? pcf.get() : []; if(cs.length) ns.cost = cs; p.subpanels.push(ns);
         save();
         refresh();
       });
+      pcf = pcFormAttach(ovB, []);
     };
   }
 
