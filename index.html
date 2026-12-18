@@ -2728,7 +2728,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 
   // ================= KUTIPAN: deskripsi sub-panel sebagai bacaan rutin sekilas (repetisi). Diurutkan menurut kedekatan "hari jadi" sub-panel (tanggal & bulan pembuatan, tiap tahun) dengan hari ini =================
   var KQ_NEAR = 21, KQ_MAX = 380, KQ_PAGE = 460;
-  var kq = {mode:'near', i:0, cur:null, curId:null, pg:0, noClick:false}, kqBusy = false;
+  var kq = {mode:'near', i:0, cur:null, curId:null, pg:0, noClick:false, order:null, reshuffle:false, lastId:null, lastLen:0}, kqBusy = false;
   function kqToday(){ var t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
   function kqIso(ts){ var d = new Date(ts); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
   function kqOffset(ts, today){ // selisih hari bertanda antara hari jadi (tanggal-bulan pembuatan) terdekat dan hari ini; negatif = sudah lewat
@@ -2788,6 +2788,21 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     all.sort(function(a, b){ return a.d-b.d || a.h-b.h; }); // terdekat dulu; yang sama dekat diacak per hari
     return {all:all, near:all.filter(function(x){ return x.d<=KQ_NEAR; })};
   }
+  function kqShuffle(a){ var i, j, t; for(i = a.length-1; i>0; i--){ j = Math.floor(Math.random()*(i+1)); t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function kqRandList(all){ // satu putaran acak: setiap kutipan muncul sekali, setelah habis diacak ulang
+    var byId = {}, ids;
+    all.forEach(function(x){ byId[x.e.s.id] = x; });
+    ids = (kq.order || []).filter(function(id){ return byId[id]; });
+    if(!ids.length || kq.reshuffle){
+      ids = kqShuffle(all.map(function(x){ return x.e.s.id; }));
+      if(ids.length>1 && kq.lastId && ids[0]===kq.lastId){ var t = ids[0]; ids[0] = ids[1]; ids[1] = t; } // jangan mengulang kutipan yang baru saja tampil
+      kq.reshuffle = false;
+    } else {
+      all.forEach(function(x){ if(ids.indexOf(x.e.s.id)<0) ids.push(x.e.s.id); }); // sub-panel baru masuk di akhir putaran
+    }
+    kq.order = ids;
+    return ids.map(function(id){ return byId[id]; });
+  }
   function kutipanViewHtml(){
     return '<div class="kq-wrap"><div class="kq-bar"><div class="kq-note" id="kq-note"></div><div class="kq-modes" id="kq-modes"></div></div>'+
       '<div class="kq-stage" id="kq-stage"></div><div class="kq-foot" id="kq-foot"></div></div>';
@@ -2820,11 +2835,13 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     var stage = document.getElementById('kq-stage'); if(!stage) return;
     var B = kqBuild(), list = kq.mode==='near' ? B.near : B.all, fallback = false, today = kqToday();
     if(kq.mode==='near' && !list.length && B.all.length){ list = B.all; fallback = true; }
-    document.getElementById('kq-modes').innerHTML = [['near', 'Dekat tanggal ini'], ['all', 'Semua']].map(function(m){
-      return '<button class="btn'+(kq.mode===m[0] ? ' on' : '')+'" data-kqmode="'+m[0]+'">'+m[1]+'</button>';
+    if(kq.mode==='rand'){ var resh = kq.reshuffle; list = kqRandList(B.all); if(resh) kq.i = 0; }
+    kq.lastLen = list.length;
+    document.getElementById('kq-modes').innerHTML = [['near', 'Tanggal', 'Kutipan dari sub-panel yang dibuat pada sekitar tanggal hari ini, setiap tahun'], ['rand', 'Acak', 'Semua kutipan dalam urutan acak, tanpa memperhatikan tanggal (klik lagi untuk mengacak ulang)'], ['all', 'Semua', 'Semua kutipan, urut dari yang paling dekat dengan tanggal hari ini']].map(function(m){
+      return '<button class="btn'+(kq.mode===m[0] ? ' on' : '')+'" data-kqmode="'+m[0]+'" title="'+m[2]+'">'+m[1]+'</button>';
     }).join('');
-    var note = 'Hari ini '+formatDate(kqIso(today.getTime()))+'. ';
-    note += kq.mode==='all' ? 'Semua kutipan, dari yang paling dekat dengan tanggal hari ini.' :
+    var note = kq.mode==='rand' ? 'Acak: semua kutipan muncul satu per satu dalam urutan acak, tanpa melihat tanggal. Setelah semuanya muncul, urutannya diacak ulang.' : 'Hari ini '+formatDate(kqIso(today.getTime()))+'. ';
+    if(kq.mode!=='rand') note += kq.mode==='all' ? 'Semua kutipan, dari yang paling dekat dengan tanggal hari ini.' :
       fallback ? 'Belum ada sub-panel yang dibuat pada sekitar tanggal ini (\u00b1'+KQ_NEAR+' hari), jadi yang terdekat ditampilkan.' :
       'Kutipan dari sub-panel yang dibuat pada sekitar tanggal ini setiap tahun (\u00b1'+KQ_NEAR+' hari).';
     document.getElementById('kq-note').textContent = note;
@@ -2864,7 +2881,12 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     if(kqBusy || !card) return;
     var calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     kqBusy = true; card.classList.add('out');
-    setTimeout(function(){ kq.i++; kq.curId = null; kqPaint(!calm); kqBusy = false; }, calm ? 0 : 220);
+    setTimeout(function(){
+      if(kq.cur) kq.lastId = kq.cur.e.s.id;
+      kq.i++; kq.curId = null;
+      if(kq.mode==='rand' && kq.i>=kq.lastLen){ kq.reshuffle = true; kq.i = 0; } // putaran acak habis -> acak ulang
+      kqPaint(!calm); kqBusy = false;
+    }, calm ? 0 : 220);
   }
   function wireKutipan(){
     var stage = document.getElementById('kq-stage'); if(!stage) return;
@@ -2905,7 +2927,9 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     document.getElementById('kq-foot').addEventListener('click', function(ev){ if(ev.target.closest('[data-kqnext]')) kqAdvance(); });
     document.getElementById('kq-modes').addEventListener('click', function(ev){
       var b = ev.target.closest('[data-kqmode]'); if(!b) return;
-      kq.mode = b.getAttribute('data-kqmode'); kq.i = 0; kqPaint(true);
+      kq.mode = b.getAttribute('data-kqmode'); kq.i = 0; kq.curId = null;
+      if(kq.mode==='rand'){ kq.order = null; kq.lastId = kq.cur ? kq.cur.e.s.id : null; } // setiap menekan Acak = urutan acak baru
+      kqPaint(true);
     });
   }
 
