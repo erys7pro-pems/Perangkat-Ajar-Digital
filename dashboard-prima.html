@@ -147,6 +147,77 @@
       color: #fff;
     }
 
+
+    .saved-scripts {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .saved-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-right: 2px;
+    }
+
+    .script-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .script-pill:hover {
+      border-color: var(--accent);
+    }
+
+    .script-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .script-pill-del {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 2px;
+      font-size: 13px;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 50%;
+    }
+
+    .script-pill-del:hover {
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .btn-clear-scripts {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11.5px;
+      padding: 4px 6px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn-clear-scripts:hover {
+      color: var(--danger);
+    }
+
     .status-bar {
       margin-top: 10px;
       font-size: 12.5px;
@@ -391,6 +462,12 @@
         </label>
       </div>
 
+      <div id="savedScriptsBar" class="saved-scripts" hidden>
+        <span class="saved-label">Script tersimpan:</span>
+        <div id="savedScriptsList" style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;"></div>
+        <button id="clearScriptsBtn" class="btn-clear-scripts" type="button" title="Hapus semua riwayat script di browser ini">Hapus semua</button>
+      </div>
+
       <div id="statusBar" class="status-bar">
         <span>Menunggu pemuatan data...</span>
         <span id="revInfo"></span>
@@ -493,6 +570,9 @@
 
   <script>
     const MAX_STATE_CHARS = 2000000;
+    const STORAGE_KEY_SCRIPTS = 'prima_saved_scripts_v1';
+    const STORAGE_KEY_LAST = 'prima_last_script_url_v1';
+    let savedScripts = [];
     let menuRows = [];
     let sortKey = 'sizeKb';
     let sortDir = 'desc';
@@ -762,6 +842,106 @@
       });
     }
 
+
+    function shortScriptLabel(url) {
+      try {
+        const m = url.match(/\/s\/([^/]+)/);
+        if (m && m[1]) {
+          const id = m[1];
+          return id.length > 14 ? id.slice(0, 6) + '…' + id.slice(-6) : id;
+        }
+        const u = new URL(url);
+        return u.hostname + (u.pathname.length > 16 ? u.pathname.slice(0, 14) + '…' : u.pathname);
+      } catch (_) {
+        return url.length > 22 ? url.slice(0, 20) + '…' : url;
+      }
+    }
+
+    function loadSavedScripts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SCRIPTS);
+        const parsed = raw ? JSON.parse(raw) : [];
+        savedScripts = Array.isArray(parsed) ? parsed.filter((x) => x && typeof x.url === 'string') : [];
+      } catch (_) {
+        savedScripts = [];
+      }
+      renderSavedScripts();
+    }
+
+    function persistSavedScripts() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SCRIPTS, JSON.stringify(savedScripts));
+      } catch (_) {}
+    }
+
+    function saveScriptUrl(url) {
+      const clean = (url || '').trim();
+      if (!clean) return;
+      const existing = savedScripts.find((s) => s.url === clean);
+      if (existing) {
+        existing.lastUsed = Date.now();
+      } else {
+        savedScripts.unshift({
+          url: clean,
+          label: shortScriptLabel(clean),
+          lastUsed: Date.now()
+        });
+      }
+      // Sort most recently used first & keep max 12
+      savedScripts.sort((a, b) => (b.lastUsed || 0) - (a.lastUsed || 0));
+      if (savedScripts.length > 12) savedScripts = savedScripts.slice(0, 12);
+      persistSavedScripts();
+      try { localStorage.setItem(STORAGE_KEY_LAST, clean); } catch (_) {}
+      renderSavedScripts();
+    }
+
+    function removeSavedScript(url) {
+      savedScripts = savedScripts.filter((s) => s.url !== url);
+      persistSavedScripts();
+      renderSavedScripts();
+    }
+
+    function renderSavedScripts() {
+      const bar = $('savedScriptsBar');
+      const list = $('savedScriptsList');
+      const currentUrl = $('apiUrl').value.trim();
+
+      if (!savedScripts.length) {
+        bar.hidden = true;
+        list.innerHTML = '';
+        return;
+      }
+
+      bar.hidden = false;
+      list.innerHTML = savedScripts.map((s) => {
+        const isActive = s.url === currentUrl;
+        return `
+          <span class="script-pill ${isActive ? 'active' : ''}" data-url="${escapeHtml(s.url)}" title="${escapeHtml(s.url)}">
+            <span class="script-pill-name">${escapeHtml(s.label || shortScriptLabel(s.url))}</span>
+            <button type="button" class="script-pill-del" data-del="${escapeHtml(s.url)}" title="Hapus script ini">×</button>
+          </span>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.script-pill').forEach((pill) => {
+        pill.addEventListener('click', (e) => {
+          if (e.target.closest('.script-pill-del')) return;
+          const url = pill.getAttribute('data-url');
+          $('apiUrl').value = url;
+          renderSavedScripts();
+          loadFromUrl();
+        });
+      });
+
+      list.querySelectorAll('.script-pill-del').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const url = btn.getAttribute('data-del');
+          removeSavedScript(url);
+        });
+      });
+    }
+
     async function loadFromUrl() {
       const url = $('apiUrl').value.trim();
       if (!url) {
@@ -775,6 +955,7 @@
         const data = await res.json();
         if (data.error) throw new Error(data.error);
         if (!Array.isArray(data.menus)) throw new Error('Format JSON tidak memiliki field "menus".');
+        saveScriptUrl(url);
         processState(data, 'Google Apps Script');
       } catch (err) {
         setStatus('Gagal memuat dari URL: ' + err.message + ' — pastikan izin deployment "Anyone", atau gunakan tombol Upload JSON.', 'error');
@@ -827,6 +1008,23 @@
       const parts = ($('kpiPanelsSub').textContent || '0 Info • 0 Pengumuman').match(/\d+/g) || [0, 0];
       renderCharts(menuRows, Number(parts[0]), Number(parts[1]));
     }
+
+    $('clearScriptsBtn').addEventListener('click', () => {
+      savedScripts = [];
+      persistSavedScripts();
+      try { localStorage.removeItem(STORAGE_KEY_LAST); } catch (_) {}
+      renderSavedScripts();
+    });
+
+    $('apiUrl').addEventListener('input', renderSavedScripts);
+
+    // Load saved scripts from localStorage and restore last used script if present
+    loadSavedScripts();
+    try {
+      const lastUrl = localStorage.getItem(STORAGE_KEY_LAST);
+      if (lastUrl) $('apiUrl').value = lastUrl;
+    } catch (_) {}
+    renderSavedScripts();
 
     // Auto-load on open
     loadFromUrl();
