@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Statistik P.R.I.M.A</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --surface: #ffffff;
+      --surface-2: #f9fafc;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #2563eb;
+      --accent-soft: #dbeafe;
+      --success: #059669;
+      --success-soft: #d1fae5;
+      --warn: #d97706;
+      --warn-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --shadow: 0 2px 10px rgba(17, 24, 39, 0.06);
+      --radius: 14px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #374151;
+      --accent: #60a5fa;
+      --accent-soft: rgba(96, 165, 250, 0.16);
+      --success: #34d399;
+      --success-soft: rgba(52, 211, 153, 0.16);
+      --warn: #fbbf24;
+      --warn-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .url-input {
+      flex: 1 1 380px;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    button, .file-btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    button:hover, .file-btn:hover { opacity: 0.9; }
+    button:active, .file-btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .status-bar {
+      margin-top: 10px;
+      font-size: 12.5px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .status-bar.error {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status-bar.success {
+      background: var(--success-soft);
+      color: var(--success);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+      line-height: 1.1;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .kpi-card.danger {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .kpi-card.danger .kpi-value,
+    .kpi-card.danger .kpi-label { color: var(--danger); }
+
+    .kpi-card.ok .kpi-value { color: var(--success); }
+
+    .progress-wrap {
+      margin-top: 8px;
+      height: 8px;
+      background: var(--surface-2);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+    .progress-bar.warn { background: var(--warn); }
+    .progress-bar.danger { background: var(--danger); }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .charts-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 4px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .card-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .chart-box {
+      position: relative;
+      height: 310px;
+      width: 100%;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .search-input {
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 13px;
+      min-width: 240px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-2);
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    th:hover { color: var(--text); }
+    tr:hover td { background: var(--surface-2); }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-student { background: var(--accent-soft); color: var(--accent); }
+    .b-staff { background: rgba(139, 92, 246, 0.16); color: #7c3aed; }
+    .b-teacher { background: var(--warn-soft); color: var(--warn); }
+    .b-danger { background: var(--danger-soft); color: var(--danger); }
+    .b-ok { background: var(--success-soft); color: var(--success); }
+
+    .heavy-list {
+      display: grid;
+      gap: 8px;
+    }
+    .heavy-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 13px;
+    }
+    .heavy-meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .heavy-size {
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 0 24px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">P</div>
+          <div>
+            <h1>Dashboard Statistik P.R.I.M.A</h1>
+            <p class="subtitle">Analisis otomatis data menu, panel, sub-panel, ukuran JSON, dan gambar Base64 dari Google Apps Script</p>
+          </div>
+        </div>
+        <button id="themeBtn" type="button">🌙 Mode Gelap</button>
+      </div>
+
+      <div class="controls">
+        <input
+          id="apiUrl"
+          class="url-input"
+          type="url"
+          value="https://script.google.com/macros/s/AKfycbzedDHkk2TLR4nroPPU1ppGs1yqO9cHJXy99mvDSJlDwqd8dzfWqAS3wzAfUmcIVUMR/exec"
+          placeholder="Tempel URL Google Apps Script (/exec)..."
+        />
+        <button id="loadBtn" class="btn-primary" type="button">🔄 Muat Data</button>
+        <label class="file-btn">
+          📂 Upload JSON
+          <input id="fileInput" type="file" accept=".json,application/json,text/plain" hidden />
+        </label>
+      </div>
+
+      <div id="statusBar" class="status-bar">
+        <span>Menunggu pemuatan data...</span>
+        <span id="revInfo"></span>
+      </div>
+    </header>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Menu</div>
+        <div class="kpi-value" id="kpiMenus">-</div>
+        <div class="kpi-sub" id="kpiMenusSub">Tab navigasi aktif</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Panel</div>
+        <div class="kpi-value" id="kpiPanels">-</div>
+        <div class="kpi-sub" id="kpiPanelsSub">Info &amp; Pengumuman</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Total Sub-panel</div>
+        <div class="kpi-value" id="kpiSubs">-</div>
+        <div class="kpi-sub" id="kpiSubsSub">Item konten di dalam panel</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-label">Ukuran Data JSON</div>
+        <div class="kpi-value" id="kpiSize">-</div>
+        <div class="kpi-sub" id="kpiSizeSub">Batas aman Apps Script: 2.000.000 karakter</div>
+        <div class="progress-wrap">
+          <div id="sizeProgress" class="progress-bar"></div>
+        </div>
+      </div>
+
+      <div class="kpi-card" id="kpiBase64Card">
+        <div class="kpi-label">Gambar Base64</div>
+        <div class="kpi-value" id="kpiBase64">-</div>
+        <div class="kpi-sub" id="kpiBase64Sub">Peringatan beban Google Sheets</div>
+      </div>
+    </section>
+
+    <section class="charts-grid">
+      <div class="card" style="margin-bottom:0;">
+        <h2>Jumlah Panel &amp; Sub-panel per Menu</h2>
+        <p class="card-desc">Perbandingan sebaran konten di setiap tab menu</p>
+        <div class="chart-box">
+          <canvas id="menuChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2>Distribusi Tipe Panel</h2>
+        <p class="card-desc">Proporsi panel Info vs Pengumuman</p>
+        <div class="chart-box">
+          <canvas id="typeChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:20px;">
+      <h2>Peringatan Data Terbesar (Top 5)</h2>
+      <p class="card-desc">Item panel atau sub-panel dengan ukuran karakter JSON terbesar yang paling membebani sinkronisasi</p>
+      <div id="heavyList" class="heavy-list">
+        <div class="heavy-item">Belum ada data dimuat.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div>
+          <h2>Rincian per Menu</h2>
+          <p class="card-desc" style="margin-bottom:0;">Klik judul kolom untuk mengurutkan data</p>
+        </div>
+        <input id="searchInput" class="search-input" type="search" placeholder="Cari nama menu atau akses..." />
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th data-sort="name">Nama Menu ↕</th>
+              <th data-sort="access">Akses ↕</th>
+              <th data-sort="panels">Jumlah Panel ↕</th>
+              <th data-sort="subs">Jumlah Sub-panel ↕</th>
+              <th data-sort="sizeKb">Estimasi Ukuran (KB) ↕</th>
+              <th data-sort="base64">Status Base64 ↕</th>
+            </tr>
+          </thead>
+          <tbody id="menuTableBody">
+            <tr><td colspan="6" style="color:var(--muted);">Belum ada data.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Dashboard Statistik P.R.I.M.A • Siap di-host langsung di GitHub Pages (1 file HTML)
+    </footer>
+  </div>
+
+  <script>
+    const MAX_STATE_CHARS = 2000000;
+    let menuRows = [];
+    let sortKey = 'sizeKb';
+    let sortDir = 'desc';
+    let menuChartInstance = null;
+    let typeChartInstance = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function setStatus(msg, type = '', revText = '') {
+      const bar = $('statusBar');
+      bar.className = 'status-bar ' + type;
+      bar.firstElementChild.textContent = msg;
+      $('revInfo').textContent = revText;
+    }
+
+    function accessOf(item) {
+      return item && item.access ? item.access : (item && item.hidden ? 'teacher' : 'student');
+    }
+
+    function isBase64Image(val) {
+      return typeof val === 'string' && val.trim().startsWith('data:image/');
+    }
+
+    function formatSize(bytes) {
+      if (bytes >= 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+      return (bytes / 1024).toFixed(1) + ' KB';
+    }
+
+    function badgeForAccess(access) {
+      if (access === 'teacher') return '<span class="badge b-teacher">Guru</span>';
+      if (access === 'staff') return '<span class="badge b-staff">Petugas</span>';
+      return '<span class="badge b-student">Murid</span>';
+    }
+
+    function processState(rawState, sourceLabel) {
+      const rawJson = JSON.stringify(rawState);
+      const totalChars = rawJson.length;
+      const pct = Math.min(100, (totalChars / MAX_STATE_CHARS) * 100);
+
+      const menus = Array.isArray(rawState.menus) ? rawState.menus : [];
+      const panels = Array.isArray(rawState.panels) ? rawState.panels : [];
+
+      let infoCount = 0;
+      let annCount = 0;
+      let totalSubs = 0;
+      let base64Count = 0;
+      const menuMap = new Map();
+      const heavyItems = [];
+
+      menus.forEach((m) => {
+        menuMap.set(m.id, {
+          id: m.id,
+          name: m.name || m.id,
+          access: accessOf(m),
+          panels: 0,
+          subs: 0,
+          sizeChars: JSON.stringify(m).length,
+          base64: 0
+        });
+      });
+
+      panels.forEach((p) => {
+        const mEntry = menuMap.get(p.menuId) || {
+          id: p.menuId || 'unknown',
+          name: '(Tanpa Menu)',
+          access: accessOf(p),
+          panels: 0,
+          subs: 0,
+          sizeChars: 0,
+          base64: 0
+        };
+        if (!menuMap.has(mEntry.id)) menuMap.set(mEntry.id, mEntry);
+
+        mEntry.panels++;
+        if (p.type === 'announcement') annCount++;
+        else infoCount++;
+
+        const pLen = JSON.stringify(p).length;
+        mEntry.sizeChars += pLen;
+
+        if (isBase64Image(p.image)) {
+          base64Count++;
+          mEntry.base64++;
+        }
+
+        const subs = Array.isArray(p.subpanels) ? p.subpanels : [];
+        totalSubs += subs.length;
+        mEntry.subs += subs.length;
+
+        heavyItems.push({
+          title: p.title || '(Panel tanpa judul)',
+          kind: 'Panel',
+          parent: mEntry.name,
+          chars: pLen,
+          hasBase64: isBase64Image(p.image)
+        });
+
+        subs.forEach((s) => {
+          const sLen = JSON.stringify(s).length;
+          const sB64 = isBase64Image(s.image);
+          if (sB64) {
+            base64Count++;
+            mEntry.base64++;
+          }
+          heavyItems.push({
+            title: s.title || '(Sub-panel tanpa judul)',
+            kind: 'Sub-panel',
+            parent: (mEntry.name + ' → ' + (p.title || 'Panel')),
+            chars: sLen,
+            hasBase64: sB64
+          });
+        });
+      });
+
+      // KPI updates
+      $('kpiMenus').textContent = menus.length;
+      $('kpiPanels').textContent = panels.length;
+      $('kpiPanelsSub').textContent = `${infoCount} Info • ${annCount} Pengumuman`;
+      $('kpiSubs').textContent = totalSubs;
+
+      $('kpiSize').textContent = formatSize(totalChars);
+      $('kpiSizeSub').textContent = `${totalChars.toLocaleString('id-ID')} / ${MAX_STATE_CHARS.toLocaleString('id-ID')} karakter (${pct.toFixed(1)}%)`;
+
+      const bar = $('sizeProgress');
+      bar.style.width = pct.toFixed(1) + '%';
+      bar.className = 'progress-bar' + (pct >= 80 ? ' danger' : pct >= 55 ? ' warn' : '');
+
+      $('kpiBase64').textContent = base64Count;
+      const bCard = $('kpiBase64Card');
+      if (base64Count > 0) {
+        bCard.className = 'kpi-card danger';
+        $('kpiBase64Sub').textContent = 'Segera ganti dengan URL eksternal!';
+      } else {
+        bCard.className = 'kpi-card ok';
+        $('kpiBase64Sub').textContent = 'Aman! Tidak ada gambar Base64.';
+      }
+
+      // Table rows
+      menuRows = Array.from(menuMap.values()).map((r) => ({
+        ...r,
+        sizeKb: Number((r.sizeChars / 1024).toFixed(2))
+      }));
+      renderTable();
+
+      // Heavy items top 5
+      heavyItems.sort((a, b) => b.chars - a.chars);
+      const top5 = heavyItems.slice(0, 5);
+      $('heavyList').innerHTML = top5.length
+        ? top5.map((item, idx) => `
+          <div class="heavy-item">
+            <div>
+              <strong>#${idx + 1} ${escapeHtml(item.title)}</strong>
+              ${item.hasBase64 ? '<span class="badge b-danger" style="margin-left:6px;">Base64</span>' : ''}
+              <div class="heavy-meta">${item.kind} • ${escapeHtml(item.parent)}</div>
+            </div>
+            <div class="heavy-size">${formatSize(item.chars)}</div>
+          </div>
+        `).join('')
+        : '<div class="heavy-item">Tidak ada panel ditemukan.</div>';
+
+      // Charts
+      renderCharts(menuRows, infoCount, annCount);
+
+      const revTxt = rawState.rev !== undefined ? `Revisi server: ${rawState.rev}` : '';
+      setStatus(`Berhasil memuat data dari ${sourceLabel} (${new Date().toLocaleTimeString('id-ID')})`, 'success', revTxt);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderTable() {
+      const q = $('searchInput').value.trim().toLowerCase();
+      let filtered = menuRows.filter((r) =>
+        r.name.toLowerCase().includes(q) || r.access.toLowerCase().includes(q)
+      );
+
+      filtered.sort((a, b) => {
+        const av = a[sortKey];
+        const bv = b[sortKey];
+        if (typeof av === 'string') return sortDir === 'asc' ? av.localeCompare(bv) : bv.localeCompare(av);
+        return sortDir === 'asc' ? av - bv : bv - av;
+      });
+
+      const tbody = $('menuTableBody');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" style="color:var(--muted);">Tidak ada menu yang cocok.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r) => `
+        <tr>
+          <td><strong>${escapeHtml(r.name)}</strong></td>
+          <td>${badgeForAccess(r.access)}</td>
+          <td>${r.panels}</td>
+          <td>${r.subs}</td>
+          <td>${r.sizeKb.toFixed(1)} KB</td>
+          <td>${r.base64 > 0
+            ? `<span class="badge b-danger">${r.base64} Base64</span>`
+            : '<span class="badge b-ok">Bersih</span>'}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderCharts(rows, infoCount, annCount) {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      const textColor = isDark ? '#e5e7eb' : '#374151';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+
+      if (menuChartInstance) menuChartInstance.destroy();
+      if (typeChartInstance) typeChartInstance.destroy();
+
+      const sorted = [...rows].sort((a, b) => b.subs - a.subs);
+      menuChartInstance = new Chart($('menuChart'), {
+        type: 'bar',
+        data: {
+          labels: sorted.map((r) => r.name),
+          datasets: [
+            {
+              label: 'Panel',
+              data: sorted.map((r) => r.panels),
+              backgroundColor: '#2563eb',
+              borderRadius: 6
+            },
+            {
+              label: 'Sub-panel',
+              data: sorted.map((r) => r.subs),
+              backgroundColor: '#10b981',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: textColor } }
+          },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { beginAtZero: true, ticks: { color: textColor, precision: 0 }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      typeChartInstance = new Chart($('typeChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Info', 'Pengumuman'],
+          datasets: [{
+            data: [infoCount, annCount],
+            backgroundColor: ['#3b82f6', '#f59e0b'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor } }
+          }
+        }
+      });
+    }
+
+    async function loadFromUrl() {
+      const url = $('apiUrl').value.trim();
+      if (!url) {
+        setStatus('Masukkan URL Google Apps Script terlebih dahulu.', 'error');
+        return;
+      }
+      setStatus('Memuat data dari Google Apps Script...');
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const data = await res.json();
+        if (data.error) throw new Error(data.error);
+        if (!Array.isArray(data.menus)) throw new Error('Format JSON tidak memiliki field "menus".');
+        processState(data, 'Google Apps Script');
+      } catch (err) {
+        setStatus('Gagal memuat dari URL: ' + err.message + ' — pastikan izin deployment "Anyone", atau gunakan tombol Upload JSON.', 'error');
+      }
+    }
+
+    $('loadBtn').addEventListener('click', loadFromUrl);
+    $('searchInput').addEventListener('input', renderTable);
+
+    $('fileInput').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          processState(parsed, 'file ' + file.name);
+        } catch (err) {
+          setStatus('File JSON tidak valid: ' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    document.querySelectorAll('th[data-sort]').forEach((th) => {
+      th.addEventListener('click', () => {
+        const key = th.getAttribute('data-sort');
+        if (sortKey === key) sortDir = sortDir === 'asc' ? 'desc' : 'asc';
+        else {
+          sortKey = key;
+          sortDir = key === 'name' || key === 'access' ? 'asc' : 'desc';
+        }
+        renderTable();
+      });
+    });
+
+    $('themeBtn').addEventListener('click', () => {
+      const html = document.documentElement;
+      const isDark = html.getAttribute('data-theme') === 'dark';
+      html.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      $('themeBtn').textContent = isDark ? '🌙 Mode Gelap' : '☀️ Mode Terang';
+      if (menuRows.length) {
+        const info = menuRows.reduce((s, r) => s + r.panels, 0);
+        // Re-render charts with updated theme colors
+        loadThemeCharts();
+      }
+    });
+
+    function loadThemeCharts() {
+      const parts = ($('kpiPanelsSub').textContent || '0 Info • 0 Pengumuman').match(/\d+/g) || [0, 0];
+      renderCharts(menuRows, Number(parts[0]), Number(parts[1]));
+    }
+
+    // Auto-load on open
+    loadFromUrl();
+  </script>
+</body>
+</html>
