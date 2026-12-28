@@ -1708,7 +1708,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
           '<label>Keterangan hubungan (opsional)</label><input data-rnote placeholder="Contoh: prasyarat, lanjutan materi, pelengkap">'+
           '<div class="modal-actions"><button class="btn btn-primary" data-radd'+(opts?'':' disabled')+'>+ HUBUNGKAN</button></div>';
       }
-      ov.innerHTML = '<div class="modal wide"><h4 class="hud-font">RELASI</h4><div class="sub">'+(k==='p'?'Panel':'Sub-panel')+' \u201c'+esc(self.title)+'\u201d terhubung dengan '+list.length+' item. Hubungan berlaku dua arah.</div>'+
+      ov.innerHTML = '<div class="modal wide"><h4 class="hud-font">RELASI</h4>'+(g&&k==='s'?'<button class="btn" data-aisaran="'+id+'">✨ Saran AI</button>':'')+'<div class="sub">'+(k==='p'?'Panel':'Sub-panel')+' \u201c'+esc(self.title)+'\u201d terhubung dengan '+list.length+' item. Hubungan berlaku dua arah.</div>'+
         '<div class="hist-list">'+rows+'</div>'+add+'<div class="modal-actions"><button class="btn" data-close>TUTUP</button></div></div>';
       ov.querySelector('[data-close]').onclick = function(){ closeOverlay(ov); };
       ov.querySelectorAll('[data-go]').forEach(function(b){ b.onclick = function(){
@@ -4213,7 +4213,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     alurMount(ov.querySelector('[data-alurhost]'), {cur:selId, go:function(L){ closeOverlay(ov, function(){ alurGoto(L); }); }});
   }
   // Tampilan Alur (halaman penuh, khusus guru)
-  function alurViewHtml(){ return '<div class="alur-wrap"><div class="alur-intro">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Halaman ini hanya untuk guru.</div><div class="alur-page" id="alur-host"></div></div>'; }
+  function alurViewHtml(){ return '<div class="alur-wrap"><div class="alur-intro">Susun sub-panel menjadi urutan penelusuran sebuah isu atau topik riset. Halaman ini hanya untuk guru.</div><button class="btn btn-primary" data-aisaran="" style="margin-bottom:10px">✨ Saran AI</button><div class="alur-page" id="alur-host"></div></div>'; }
   function wireAlurView(){
     var h = document.getElementById('alur-host'); if(!h || !isGuru()) return;
     alurMount(h, {cur:alurUi.sel, onSel:function(id){ alurUi.sel = id; }});
@@ -5209,6 +5209,81 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
   }
 
   function save(){ if(!isGuru()){ render(); return; } render(); persistLocal(); queueSync(); }
+
+  // ---- AI: saran relasi & alur (guru) ----
+  function aiCall(body){
+    body.password = actorPw;
+    return fetch(apiUrl(), {method:'POST', headers:JSON_HDR, body:JSON.stringify(body)}).then(function(r){ return r.json(); });
+  }
+  function openAiModal(focusSid){
+    if(!isGuru()) return;
+    if(!hasApi()){ alert('Saran AI memerlukan mainframe (Apps Script).'); return; }
+    var ov = document.createElement('div'), quota = null, busy = false, timer;
+    ov.className = 'modal-overlay';
+    ov.innerHTML = '<div class="modal wide"><h4 class="hud-font">Saran AI: relasi dan alur</h4>'+
+      '<div class="sub">10 permintaan per hari (reset 00.00 WIB), jeda 60 detik, maksimal 80 sub-panel per permintaan.</div>'+
+      '<select data-m style="width:100%;margin:8px 0"><option value="">Semua menu</option>'+state.menus.map(function(m){ return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>'; }).join('')+'</select>'+
+      '<input data-t maxlength="200" placeholder="Topik fokus (opsional), mis. transpor membran" style="width:100%;box-sizing:border-box">'+
+      '<p data-info></p><p data-q role="status">Memeriksa kuota...</p><div data-res style="max-height:40vh;overflow:auto"></div>'+
+      '<div class="modal-actions"><button class="btn" data-x>Tutup</button><button class="btn btn-primary" data-go disabled>Minta saran</button></div></div>';
+    document.body.appendChild(ov);
+    function el(n){ return ov.querySelector('[data-'+n+']'); }
+    function count(){
+      var mid = el('m').value, n = 0;
+      state.panels.forEach(function(p){
+        var m = menuById(p.menuId);
+        if(!m || itemAccess(m)==='teacher' || itemAccess(p)==='teacher') return;
+        p.subpanels.forEach(function(s){ if(itemAccess(s)!=='teacher' && (!mid || p.menuId===mid || s.id===focusSid)) n++; });
+      });
+      el('info').textContent = 'Judul dan 200 karakter pertama dari '+Math.min(n,80)+' sub-panel'+(n>80?' (dari '+n+')':'')+' akan dikirim ke Google Gemini. Item khusus guru tidak dikirim. Jangan sertakan data pribadi murid.';
+    }
+    function paint(){
+      if(!quota) return;
+      el('q').textContent = 'Sisa kuota hari ini: '+quota.left+' dari '+quota.limit+(quota.left<=0?'. Bisa dipakai lagi setelah 00.00 WIB.':quota.wait>0?'. Tunggu '+quota.wait+' detik.':'.');
+      el('go').disabled = busy || quota.left<=0 || quota.wait>0;
+    }
+    function setQuota(q){ if(q) quota = q; paint(); }
+    function close(){ clearInterval(timer); closeOverlay(ov); }
+    timer = setInterval(function(){ if(!ov.isConnected){ clearInterval(timer); return; } if(quota && quota.wait>0){ quota.wait--; paint(); } }, 1000);
+    el('x').onclick = close; el('m').onchange = count; count();
+    aiCall({action:'ai_quota'}).then(function(r){
+      if(r.ok) setQuota(r.quota); else el('q').textContent = 'Server belum siap. Pasang AI.gs lalu deploy versi baru.';
+    }).catch(function(){ el('q').textContent = 'Tidak dapat menghubungi server.'; });
+    el('go').onclick = function(){
+      if(syncPending()){ el('q').textContent = 'Perubahan masih disimpan. Coba lagi sebentar.'; return; }
+      busy = true; paint(); el('res').textContent = 'AI sedang menganalisis...';
+      aiCall({action:'ai_suggest', menuId:el('m').value, focusSid:focusSid, topic:el('t').value.trim()})
+        .then(function(r){ busy = false; setQuota(r.quota); if(r.ok) show(r); else el('res').textContent = r.error || 'Gagal.'; })
+        .catch(function(){ busy = false; paint(); el('res').textContent = 'Koneksi terputus. Kuota mungkin sudah terpakai.'; });
+    };
+    function show(r){
+      function name(sid){ var L = subLookup(sid); return L ? esc(L.s.title) : '(sudah dihapus)'; }
+      function row(attr, html){ return '<label class="alur-pk"><input type="checkbox" '+attr+'><span>'+html+'</span></label>'; }
+      var h = r.relasi.map(function(x,i){ return row('data-r="'+i+'"', name(x.from)+' ⇄ '+name(x.to)+'<br><small>'+esc(x.note)+'</small>'); }).join('');
+      if(r.alur) h += '<hr>'+row('data-a', '<b>Simpan alur: '+esc(r.alur.name)+'</b><br><small>'+r.alur.steps.map(function(s,i){ return (i+1)+'. '+name(s.sid)+' ('+esc(s.note)+')'; }).join('<br>')+'</small>');
+      el('res').innerHTML = h ? '<p>Buatan AI, periksa sebelum disimpan.</p>'+h+'<button class="btn btn-primary" data-save>Simpan yang dicentang</button>' : 'Tidak ada saran baru.';
+      if(!h) return;
+      el('save').onclick = function(){
+        var n = 0;
+        ov.querySelectorAll('[data-r]:checked').forEach(function(c){
+          var x = r.relasi[+c.getAttribute('data-r')], a = subLookup(x.from), b = subLookup(x.to);
+          if(!a || !b) return;
+          (a.s.rel = a.s.rel||[]).push({k:'s', id:b.s.id, pid:b.p.id, note:x.note}); n++;
+        });
+        if(el('a') && el('a').checked){
+          alurData().push({id:uid(), name:r.alur.name, desc:r.alur.desc, createdAt:Date.now(), items:r.alur.steps.filter(function(s){ return subLookup(s.sid); }).map(function(s){ return {id:uid(), sid:s.sid, note:s.note}; })}); n++;
+        }
+        if(!n){ el('q').textContent = 'Centang dulu saran yang ingin disimpan.'; return; }
+        save(); close();
+      };
+    }
+  }
+  document.addEventListener('click', function(e){
+    var b = e.target.closest && e.target.closest('[data-aisaran]');
+    if(!b) return;
+    var old = b.closest('.modal-overlay'); if(old) closeOverlay(old);
+    openAiModal(b.getAttribute('data-aisaran'));
+  });
 
   // ---- Login guru / petugas ----
   function loginModal(kind){
