@@ -1,0 +1,93 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ekspedisi PRIMA</title>
+<style>
+:root{--bg:#eef5f1;--card:#fff;--ink:#12342b;--line:#b9d3c8;--go:#0f7a5a;--hot:#d9480f;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1f1a;--card:#16302a;--ink:#e6f4ee;--line:#31564a;--go:#2f9e78;--hot:#ff8a50;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px}h1{margin:0 0 12px;font-size:28px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:10px 0}
+button,input,select,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;width:100%;margin:4px 0}
+button{cursor:pointer;text-align:left}.main{background:var(--go);color:#fff;border-color:var(--go);text-align:center;font-weight:700}
+button.ok{border:3px solid var(--go)}button.no{border:3px solid var(--hot)}
+.hud{display:flex;justify-content:space-between;font-weight:700}.path{display:flex;gap:4px;margin:10px 0}.path i{flex:1;height:10px;border-radius:5px;background:var(--line)}.path i.done{background:var(--go)}.path i.now{background:var(--hot)}
+</style></head><body><main><h1>Ekspedisi PRIMA</h1><div id="app" aria-live="polite">Memuat...</div></main>
+<script>
+var API_URL = ''; // isi dengan URL /exec yang sama dengan index.html
+var app = document.getElementById('app'), pw = '';
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return '&#'+c.charCodeAt(0)+';'; }); }
+function $(q){ return app.querySelector(q); }
+function api(body){
+  return fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify(body)})
+    .then(function(r){ return r.json(); }).then(function(r){ if(!r.ok) throw new Error(r.error||'Gagal.'); return r; });
+}
+function fail(e){ alert(e.message || 'Koneksi gagal.'); }
+function best(id){ try{ return +localStorage.getItem('kuis-'+id) || 0; }catch(e){ return 0; } }
+function home(){
+  if(!API_URL){ app.textContent = 'Isi API_URL di dalam file ini terlebih dahulu.'; return; }
+  api({action:'game_list'}).then(function(r){
+    app.innerHTML = (r.list.length ? '<p>Pilih ekspedisi. Kamu punya 3 nyawa.</p>' : '<p>Belum ada kuis.</p>')+
+      r.list.map(function(k){ return '<button data-id="'+esc(k.id)+'"><b>'+esc(k.title)+'</b><br><small>Skor terbaikmu: '+best(k.id)+'</small></button>'; }).join('')+
+      '<button id="guru">Mode guru</button>';
+    app.querySelectorAll('[data-id]').forEach(function(b){ b.onclick = function(){ api({action:'game_get', id:b.dataset.id}).then(function(k){ play(b.dataset.id, k); }).catch(fail); }; });
+    $('#guru').onclick = teacher;
+  }).catch(function(e){ app.textContent = 'Tidak bisa memuat kuis: '+e.message; });
+}
+function play(id, k){
+  var i = 0, score = 0, lives = 3, streak = 0, top = 0, right = 0, timer;
+  function ask(){
+    var q = k.soal[i], t = 30, order = [0,1,2,3].sort(function(){ return Math.random()-0.5; });
+    app.innerHTML = '<div class="hud"><span>'+'♥'.repeat(lives)+'</span><span id="t">30 dtk</span><span>'+score+' poin</span></div>'+
+      '<div class="path">'+k.soal.map(function(_,n){ return '<i class="'+(n<i?'done':n===i?'now':'')+'"></i>'; }).join('')+'</div>'+
+      '<div class="card"><b>'+esc(q.tanya)+'</b></div>'+order.map(function(n){ return '<button data-n="'+n+'">'+esc(q.opsi[n])+'</button>'; }).join('')+'<div id="fb"></div>';
+    timer = setInterval(function(){ t--; $('#t').textContent = t+' dtk'; if(t<=0) answer(-1); }, 1000);
+    app.querySelectorAll('[data-n]').forEach(function(b){ b.onclick = function(){ answer(+b.dataset.n); }; });
+    function answer(n){
+      clearInterval(timer);
+      var ok = n===q.kunci;
+      if(ok){ right++; streak++; top = Math.max(top, streak); score += 100 + t*3 + Math.min(streak-1,4)*25; } else { streak = 0; lives--; }
+      app.querySelectorAll('[data-n]').forEach(function(b){ b.disabled = true; if(+b.dataset.n===q.kunci) b.className = 'ok'; else if(+b.dataset.n===n) b.className = 'no'; });
+      $('#fb').innerHTML = '<div class="card"><b>'+(ok?'Benar'+(streak>1?', beruntun '+streak:''):n<0?'Waktu habis':'Belum tepat')+'</b><br>'+esc(q.bahas)+'<br><small>Sumber: '+esc(q.sumber)+'</small></div><button class="main" id="next">Lanjut</button>';
+      $('#next').onclick = function(){ i++; if(i<k.soal.length && lives>0) ask(); else end(); };
+    }
+  }
+  function end(){
+    try{ localStorage.setItem('kuis-'+id, Math.max(score, best(id))); }catch(e){}
+    var badges = [];
+    if(right===k.soal.length) badges.push('🏆 Sempurna');
+    if(top>=5) badges.push('🔥 Beruntun 5');
+    if(lives===3) badges.push('🛡️ Tanpa luka');
+    app.innerHTML = '<div class="card"><h2>'+(lives>0?'Ekspedisi selesai':'Nyawa habis')+'</h2><p>'+score+' poin, '+right+' dari '+k.soal.length+' benar.</p><p>'+(badges.join(' · ')||'Coba lagi untuk meraih lencana.')+'</p></div><button class="main" id="again">Main lagi</button><button id="back">Daftar kuis</button>';
+    $('#again').onclick = function(){ play(id, k); }; $('#back').onclick = home;
+  }
+  ask();
+}
+function teacher(){
+  app.innerHTML = '<input id="pw" type="password" placeholder="Kata sandi guru"><select id="p"><option value="">Semua panel</option></select><input id="ti" maxlength="80" placeholder="Judul kuis"><p><small>AI (Gemini) hanya menerima materi yang boleh dilihat murid. 1 kuis memakai 1 dari 10 kuota AI harian, jeda 60 detik.</small></p><button class="main" id="gen">Buat soal dengan AI</button><div id="out"></div><button id="man">Hapus kuis lama</button><button id="back">Kembali</button>';
+  fetch(API_URL).then(function(r){ return r.json(); }).then(function(s){ s.panels.forEach(function(p){ $('#p').add(new Option(p.title, p.id)); }); }).catch(function(){});
+  $('#back').onclick = home;
+  $('#gen').onclick = function(){
+    var b = this; b.disabled = true; b.textContent = 'AI sedang menyusun soal...';
+    function reset(){ b.disabled = false; b.textContent = 'Buat soal dengan AI'; }
+    pw = $('#pw').value;
+    api({action:'game_generate', password:pw, panelId:$('#p').value}).then(function(r){ reset(); review(r.soal); }).catch(function(e){ reset(); fail(e); });
+  };
+  $('#man').onclick = function(){
+    pw = $('#pw').value;
+    api({action:'game_list'}).then(function(r){
+      $('#out').innerHTML = r.list.map(function(k){ return '<button data-del="'+esc(k.id)+'">Hapus: '+esc(k.title)+'</button>'; }).join('');
+      app.querySelectorAll('[data-del]').forEach(function(x){ x.onclick = function(){ if(confirm('Hapus kuis ini?')) api({action:'game_delete', password:pw, id:x.dataset.del}).then(function(){ x.remove(); }).catch(fail); }; });
+    }).catch(fail);
+  };
+}
+function review(soal){
+  $('#out').innerHTML = '<p>Periksa setiap soal dan kuncinya. Hapus centang untuk membuang.</p>'+soal.map(function(q,i){
+    return '<div class="card"><label><input type="checkbox" data-i="'+i+'" checked style="width:auto"> Pakai soal '+(i+1)+'</label><textarea data-q="'+i+'" rows="3">'+esc(q.tanya)+'</textarea>'+
+      q.opsi.map(function(o,n){ return (n===q.kunci?'✅ ':'▫️ ')+esc(o); }).join('<br>')+'<br><small>'+esc(q.bahas)+'</small></div>'; }).join('')+'<button class="main" id="pub">Terbitkan untuk murid</button>';
+  $('#pub').onclick = function(){
+    var picked = [];
+    app.querySelectorAll('[data-i]:checked').forEach(function(c){ var q = soal[+c.dataset.i]; q.tanya = $('[data-q="'+c.dataset.i+'"]').value.trim(); picked.push(q); });
+    var b = this; b.disabled = true;
+    api({action:'game_publish', password:pw, title:$('#ti').value.trim()||'Kuis PRIMA', soal:picked}).then(home).catch(function(e){ b.disabled = false; fail(e); });
+  };
+}
+home();
+</script></body></html>
