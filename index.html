@@ -1020,6 +1020,9 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
 .alur-intro{font-size:13.5px;color:var(--muted);margin-bottom:10px;}
 .alur-page{border:1px solid var(--line);background:var(--panel);padding:16px;}
 .alur-page .alur-left,.alur-page .alur-right{max-height:none;}
+.sp-open{cursor:pointer}.sp-open:hover{text-decoration:underline}
+.sp-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.sp-one{max-height:60vh;overflow:auto}.sp-one img{max-width:100%;cursor:zoom-in}
 </style>
 </head>
 <body>
@@ -4020,9 +4023,10 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
   // ---- Hyperlink sub-panel: tombol untuk membuka halaman tautan sebagai pop-up (iframe) ----
   var IB_POP = '<svg class="ibi" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M3 9h18"/></svg>';
   function subLinkHtml(s){
-    if(!s.linkUrl) return '';
+    var href = safeHref(s.linkUrl);
+    if(!href) return '';
     var label = s.linkLabel || s.linkUrl, pop = safeHref(s.linkUrl);
-    return '<div class="sub-linkrow"><a class="sub-link" href="'+esc(s.linkUrl)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'+
+    return '<div class="sub-linkrow"><a class="sub-link" href="'+esc(href)+'" target="_blank" rel="noopener">'+esc(label)+'</a>'+
       (pop ? '<button class="ib sub-pop" data-popurl="'+esc(pop)+'" data-poptitle="'+esc(label)+'" data-tip="Buka sebagai pop-up halaman" aria-label="Buka sebagai pop-up halaman">'+IB_POP+'</button>' : '')+'</div>';
   }
   // Alamat tertentu diubah ke bentuk yang boleh ditampilkan dalam pop-up (YouTube, Vimeo, Google Drive/Docs/Sheets/Slides)
@@ -4397,7 +4401,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     var previewHtml = previewList.map(function(s){
       var sAcc = itemAccess(s);
       return '<div class="sub-card'+(g&&sAcc==='teacher'?' teacher-only':'')+(g&&sAcc==='staff'?' staff-only':'')+'">'+
-        '<div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+
+        '<div class="sub-title sp-open" data-subpop="'+s.id+'" role="button" tabindex="0" title="Buka pop-up sub-panel">'+esc(s.title)+' \u2922'+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+
         subParasHtml(s.subtitle)+tagsHtml(s)+
         relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+priceBtn(s.id,p.id)+alurBtn(s.id)+
         (s.image?'<img src="'+esc(s.image)+'" alt="">':'')+
@@ -4899,7 +4903,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
     var sAcc = itemAccess(s);
     return '<div class="sub-card sub-tile'+(g&&sAcc==='teacher'?' teacher-only':'')+(g&&sAcc==='staff'?' staff-only':'')+'" data-subid="'+s.id+'">'+
       '<div class="sub-head">'+
-        '<div><div class="sub-title">'+esc(s.title)+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+subParasHtml(s.subtitle)+tagsHtml(s)+'</div>'+
+        '<div><div class="sub-title sp-open" data-subpop="'+s.id+'" role="button" tabindex="0" title="Buka pop-up sub-panel">'+esc(s.title)+' \u2922'+newTag(s.newAt, panelEff(p) && sAcc==='student')+'</div>'+subParasHtml(s.subtitle)+tagsHtml(s)+'</div>'+
         (g?'<div class="sub-head-right">'+visToggle('sub',s.id,sAcc,p.id)+'<button class="icon-btn" data-editsub="'+s.id+'" title="Edit sub-panel">\u270e</button><button class="icon-btn" data-delsub="'+s.id+'">\u00d7</button></div>':'')+
       '</div>'+
       relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+priceBtn(s.id,p.id)+alurBtn(s.id)+
@@ -4964,6 +4968,7 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
       });
     }
     refresh();
+    document.addEventListener('subpop-closed', function h(){ if(!ov.isConnected){ document.removeEventListener('subpop-closed', h); return; } refresh(); });
 
     var tlB = ov.querySelector('.modal-actions [data-tlsrc]');
     if(tlB) tlB.onclick = function(){ openTlLinked('p', panelId, ''); };
@@ -5209,6 +5214,52 @@ main{padding:20px 16px 60px;max-width:1100px;margin:0 auto;}
   }
 
   function save(){ if(!isGuru()){ render(); return; } render(); persistLocal(); queueSync(); }
+
+  // ---- Pop-up satu sub-panel ----
+  function openSubPopup(sid){
+    if(!subLookup(sid)) return;
+    var ov = document.createElement('div'), obs; ov.className = 'modal-overlay'; document.body.appendChild(ov);
+    function close(){ if(obs) obs.disconnect(); closeOverlay(ov, function(){ render(); document.dispatchEvent(new Event('subpop-closed')); }); }
+    ov.addEventListener('click', function(e){ if(e.target===ov) close(); });
+    function draw(){
+      var L = subLookup(sid), g = isGuru();
+      if(!L || (!g && viewerAllowedAccess().indexOf(itemAccess(L.s))===-1)){ close(); return; }
+      var s = L.s, p = L.p;
+      ov.innerHTML = '<div class="modal subpanel-modal" role="dialog" aria-modal="true">'+
+        '<div class="sp-head"><div class="sp-title"><h4 class="hud-font">'+esc(s.title)+'</h4><div class="sub">'+esc((L.m?L.m.name:'-')+' \u203a '+p.title)+'</div></div>'+
+        '<div class="modal-actions"><button class="btn" data-close>Tutup</button></div></div>'+
+        '<div class="sp-tools">'+(g?visToggle('sub',s.id,itemAccess(s),p.id)+'<button class="btn" data-edit>\u270e Edit</button><button class="btn" data-del>\u00d7 Hapus</button>':'')+
+          relBtn('s',s.id,p.id)+tlBtn('s',s.id,p.id)+mapBtn('s',s.id,p.id)+priceBtn(s.id,p.id)+alurBtn(s.id)+'</div>'+
+        '<div class="sp-one">'+subParasHtml(s.subtitle)+tagsHtml(s)+(s.image?'<img src="'+esc(s.image)+'" alt="">':'')+subLinkHtml(s)+'</div></div>';
+      ov.querySelector('[data-close]').onclick = close;
+      var ed = ov.querySelector('[data-edit]'); if(ed) ed.onclick = function(){ editSubModal(p.id, sid, draw); };
+      var dl = ov.querySelector('[data-del]'), sure = false;
+      if(dl) dl.onclick = function(){
+        if(!sure){ sure = true; dl.textContent = 'Klik lagi untuk menghapus'; return; }
+        delSub(sid, p.id); close();
+      };
+      ov.querySelectorAll('[data-vis]').forEach(function(el){ el.addEventListener('click', function(e){ e.stopPropagation(); toggleVisibility('sub', sid, p.id); draw(); }); });
+      ov.querySelectorAll('.sp-one img').forEach(function(im){ im.onclick = function(){ openImageLightbox(im.getAttribute('src')); }; });
+      wireRel(ov); wireTags(ov); wireTlSrc(ov); wireAlur(ov, draw); wirePops(ov);
+    }
+    draw();
+    // gambar ulang setelah jendela di atasnya (edit, relasi, alur, dll.) ditutup
+    obs = new MutationObserver(function(){
+      if(!ov.isConnected){ obs.disconnect(); return; }
+      var all = document.querySelectorAll('body > .modal-overlay');
+      if(all[all.length-1]===ov && ov.dataset.top==='0'){ ov.dataset.top = '1'; draw(); }
+      else if(all[all.length-1]!==ov) ov.dataset.top = '0';
+    });
+    obs.observe(document.body, {childList:true});
+  }
+  function subPopEvent(e){
+    var t = e.target.closest && e.target.closest('[data-subpop]');
+    if(!t || (e.type==='keydown' && e.key!=='Enter' && e.key!==' ')) return;
+    e.preventDefault(); e.stopPropagation();
+    openSubPopup(t.getAttribute('data-subpop'));
+  }
+  document.addEventListener('click', subPopEvent, true);
+  document.addEventListener('keydown', subPopEvent, true);
 
   // ---- AI: saran relasi & alur (guru) ----
   function aiCall(body){
